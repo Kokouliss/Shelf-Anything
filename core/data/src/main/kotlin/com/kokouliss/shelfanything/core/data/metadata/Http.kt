@@ -5,6 +5,7 @@ import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -20,7 +21,11 @@ import okhttp3.Request
 /** The name the metadata sites see. MusicBrainz refuses requests without one that names the app and a contact. */
 internal const val USER_AGENT = "ShelfAnything/0.1 (https://github.com/Kokouliss/Shelf-Anything)"
 
-/** One GET at a time, as a string, or null when the site could not be reached or answered with an error. */
+/**
+ * One GET at a time, as a string, or null when the site could not be reached or answered with an
+ * error. A site that says it is busy (503, or 429 for too many requests) is asked once more a
+ * second later, which is what a person does and what MusicBrainz's answer asks for.
+ */
 @Singleton
 internal class Http @Inject constructor(private val client: OkHttpClient) {
 
@@ -29,26 +34,28 @@ internal class Http @Inject constructor(private val client: OkHttpClient) {
             headers.forEach { (name, value) -> header(name, value) }
         }.build()
         val safeUrl = AppLog.redact(url)
-        val started = System.currentTimeMillis()
-        try {
-            client.newCall(request).execute().use { response ->
-                val ms = System.currentTimeMillis() - started
-                if (response.isSuccessful) {
-                    AppLog.d(TAG, "GET $safeUrl: ${response.code} in $ms ms")
-                    response.body.string()
-                } else {
-                    AppLog.w(TAG, "GET $safeUrl: ${response.code} in $ms ms")
-                    null
-                }
+        for (attempt in 1..2) {
+            val started = System.currentTimeMillis()
+            val (code, body) = try {
+                client.newCall(request).execute().use { response -> response.code to response.body.string() }
+            } catch (e: IOException) {
+                AppLog.w(TAG, "GET $safeUrl: could not reach the site", e)
+                return@withContext null
             }
-        } catch (e: IOException) {
-            AppLog.w(TAG, "GET $safeUrl: could not reach the site", e)
-            null
+            val ms = System.currentTimeMillis() - started
+            if (code in 200..299) {
+                AppLog.d(TAG, "GET $safeUrl: $code in $ms ms")
+                return@withContext body
+            }
+            AppLog.w(TAG, "GET $safeUrl: $code in $ms ms: ${body.take(200).replace(Regex("\\s+"), " ").trim()}")
+            if (attempt == 1 && (code == 429 || code == 503)) delay(RETRY_AFTER_MS) else return@withContext null
         }
+        null
     }
 
     private companion object {
         const val TAG = "Http"
+        const val RETRY_AFTER_MS = 1_100L
     }
 }
 
