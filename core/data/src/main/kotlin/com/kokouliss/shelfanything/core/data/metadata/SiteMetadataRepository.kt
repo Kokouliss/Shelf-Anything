@@ -29,7 +29,7 @@ internal class SiteMetadataRepository @Inject constructor(
                 fetch(OpenLibrary.searchUrl(q)) { OpenLibrary.parse(it, shelf) }
             Shelf.MOVIES -> withKey(tmdbKey) { fetch(Tmdb.searchUrl(q, it)) { body -> Tmdb.parse(body) } }
             Shelf.SERIES -> fetch(Tvmaze.searchUrl(q)) { Tvmaze.parse(it) }
-            Shelf.ANIME -> fetch(Jikan.searchUrl(q)) { Jikan.parse(it) }
+            Shelf.ANIME -> searchAnime(q)
             Shelf.CDS, Shelf.VINYL, Shelf.CASSETTES -> searchMusic(q, shelf)
             Shelf.VIDEO_GAMES -> withKey(rawgKey) { fetch(Rawg.searchUrl(q, it)) { body -> Rawg.parse(body) } }
             Shelf.BOARD_GAMES -> withKey(bggToken) { searchBgg(q, it) }
@@ -78,6 +78,14 @@ internal class SiteMetadataRepository @Inject constructor(
         // MusicBrainz allows one request a second.
         delay(1_000)
         return fetch(MusicBrainz.searchUrl(query, shelf, fuzzy = true)) { MusicBrainz.parse(it, shelf) }
+    }
+
+    /** AniList first (Panos, 2026-12-17); Jikan only when AniList cannot be reached or errors. */
+    private suspend fun searchAnime(query: String): SearchResult {
+        val body = http.postJson(AniList.URL, AniList.searchBody(query))
+        if (body != null) return SearchResult.Found(AniList.parse(body))
+        AppLog.i(TAG, "AniList failed, trying Jikan")
+        return fetch(Jikan.searchUrl(query)) { Jikan.parse(it) }
     }
 
     private suspend fun searchBgg(query: String, token: String): SearchResult {

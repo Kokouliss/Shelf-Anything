@@ -57,6 +57,35 @@ class ParsersTest {
     }
 
     @Test
+    fun aniListGivesEnglishTitleStudioYearCoverAndReadableDetails() {
+        val body = """{"data":{"Page":{"media":[{"id":16498,"format":"TV","status":"FINISHED","episodes":25,"duration":24,
+            "season":"SPRING","seasonYear":2013,"averageScore":84,"genres":["Action","Drama"],"siteUrl":"https://anilist.co/anime/16498",
+            "source":"MANGA","title":{"romaji":"Shingeki no Kyojin","english":"Attack on Titan","native":"進撃の巨人"},
+            "startDate":{"year":2013,"month":4,"day":7},"endDate":{"year":2013,"month":9,"day":28},
+            "studios":{"nodes":[{"name":"WIT STUDIO"}]},"coverImage":{"large":"https://s4.anilist.co/large.jpg"},
+            "description":"Several hundred years ago<br><br>humans were <i>nearly</i> exterminated."},
+            {"id":1,"title":{"romaji":null,"english":null,"native":"x"}}]}}}"""
+        val anime = AniList.parse(body)
+        assertEquals(1, anime.size)
+        val aot = anime[0]
+        assertEquals("Attack on Titan", aot.title)
+        assertEquals("WIT STUDIO", aot.creator)
+        assertEquals(2013, aot.year)
+        assertEquals("https://s4.anilist.co/large.jpg", aot.coverUrl)
+        assertEquals("anilist", aot.source)
+        assertEquals("16498", aot.sourceId)
+        assertEquals("Several hundred years ago\n\nhumans were nearly exterminated.", aot.description)
+        assertEquals("Shingeki no Kyojin", aot.details["Romaji title"])
+        assertEquals("TV", aot.details["Type"])
+        assertEquals("Finished", aot.details["Status"])
+        assertEquals("2013-04-07 to 2013-09-28", aot.details["Aired"])
+        assertEquals("Spring, 2013", aot.details["Season"])
+        assertEquals("84 / 100", aot.details["Score"])
+        assertEquals("Manga", aot.details["Source"])
+        assertTrue(AniList.searchBody("Attack on \"Titan\"").contains("\"search\":\"Attack on \\\"Titan\\\"\""))
+    }
+
+    @Test
     fun musicBrainzSearchLooksAtTitleAndArtistAndEscapesLucene() {
         val url = URLDecoder.decode(MusicBrainz.searchUrl("AC/DC Live", Shelf.CDS), "UTF-8")
         assertTrue(url.contains("(release:(ac\\/dc AND live) OR artist:(ac\\/dc AND live)) AND format:CD"), url)
