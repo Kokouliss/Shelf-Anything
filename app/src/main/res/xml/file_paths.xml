@@ -2,4 +2,7 @@
 <!-- The folder SettingsScreen writes the exported CSV to before handing it to another app. -->
 <paths>
     <cache-path name="shared" path="shared/" />
+    <!-- The log file (AppLog in core/data), shared from Settings > Logs. The second entry is for a phone without shared storage. -->
+    <external-files-path name="logs" path="logs/" />
+    <files-path name="internal_logs" path="logs/" />
 </paths>

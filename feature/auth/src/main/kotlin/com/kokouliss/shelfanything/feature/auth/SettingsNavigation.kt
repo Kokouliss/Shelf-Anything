@@ -7,6 +7,11 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object SettingsKey : NavKey
 
-fun EntryProviderScope<NavKey>.settingsEntries(onBack: () -> Unit) {
-    entry<SettingsKey> { SettingsRoute(onBack = onBack) }
+/** The log file, under Settings. */
+@Serializable
+data object LogsKey : NavKey
+
+fun EntryProviderScope<NavKey>.settingsEntries(onBack: () -> Unit, onOpenLogs: () -> Unit) {
+    entry<SettingsKey> { SettingsRoute(onBack = onBack, onOpenLogs = onOpenLogs) }
+    entry<LogsKey> { LogsRoute(onBack = onBack) }
 }

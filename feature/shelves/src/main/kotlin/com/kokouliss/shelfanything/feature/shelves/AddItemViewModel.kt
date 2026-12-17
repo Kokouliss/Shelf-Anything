@@ -1,12 +1,12 @@
 package com.kokouliss.shelfanything.feature.shelves
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import com.kokouliss.shelfanything.core.data.log.AppLog
 import com.kokouliss.shelfanything.core.domain.model.ItemDraft
 import com.kokouliss.shelfanything.core.domain.model.Shelf
 import com.kokouliss.shelfanything.core.domain.repository.ItemRepository
@@ -72,9 +72,10 @@ internal class AddItemViewModel @AssistedInject constructor(
                 throw e
             } catch (e: Exception) {
                 // Closing the sheet, or a phone without the scanner module, both land here.
-                Log.w(TAG, "Scan did not finish", e)
+                AppLog.w(TAG, "Scan did not finish", e)
                 null
             }
+            AppLog.i(TAG, "Scanned: ${code ?: "nothing"}")
             if (code.isNullOrBlank()) _state.value = SearchState.Idle else run(code) { metadata.lookupBarcode(shelf, code) }
         }
     }
@@ -96,6 +97,6 @@ internal class AddItemViewModel @AssistedInject constructor(
     }
 
     private companion object {
-        const val TAG = "ShelfAnythingScan"
+        const val TAG = "Scan"
     }
 }

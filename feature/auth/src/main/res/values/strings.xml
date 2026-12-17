@@ -47,6 +47,15 @@
     <string name="feature_auth_appearance_dark">Dark</string>
     <string name="feature_auth_language">Language</string>
     <string name="feature_auth_same_as_phone">Same as phone</string>
+    <string name="feature_auth_troubleshooting">Troubleshooting</string>
+    <string name="feature_auth_logs">Logs</string>
+    <string name="feature_auth_logs_hint">What the app did and every error, for finding out what went wrong. Share it when you report a problem.</string>
+    <string name="feature_auth_logs_location">Saved at %1$s</string>
+    <string name="feature_auth_share_logs">Share logs</string>
+    <string name="feature_auth_clear_logs">Clear logs</string>
+    <string name="feature_auth_clear_logs_confirm_text">The log on this phone is deleted. The app starts a new one right away.</string>
+    <string name="feature_auth_logs_empty_title">Nothing logged yet</string>
+    <string name="feature_auth_logs_empty_body">Use the app for a while and come back.</string>
     <string name="feature_auth_sign_out">Sign out</string>
     <string name="feature_auth_sign_out_confirm_text">Your collection stays in the cloud. Sign in again to see it.</string>
     <string name="feature_auth_delete_account">Delete account</string>

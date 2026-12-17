@@ -82,7 +82,7 @@ private val NightModes = listOf(
 )
 
 @Composable
-internal fun SettingsRoute(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+internal fun SettingsRoute(onBack: () -> Unit, onOpenLogs: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val user by viewModel.user.collectAsStateWithLifecycle()
     val enabledShelves by viewModel.enabledShelves.collectAsStateWithLifecycle()
     val itemCount by viewModel.itemCount.collectAsStateWithLifecycle()
@@ -125,6 +125,7 @@ internal fun SettingsRoute(onBack: () -> Unit, viewModel: SettingsViewModel = hi
         onDeleteWithPassword = viewModel::deleteAccountWithPassword,
         verificationSent = verificationSent,
         onSendVerification = viewModel::sendVerificationEmail,
+        onOpenLogs = onOpenLogs,
         onBack = onBack,
     )
 }
@@ -132,9 +133,13 @@ internal fun SettingsRoute(onBack: () -> Unit, viewModel: SettingsViewModel = hi
 /** Hands the CSV to another app as a file, through the app's FileProvider (see the app manifest). */
 private fun shareCsv(context: Context, csv: String, title: String) {
     val dir = File(context.cacheDir, "shared").apply { mkdirs() }
-    val file = File(dir, "shelf-anything.csv").apply { writeText(csv) }
+    shareFile(context, File(dir, "shelf-anything.csv").apply { writeText(csv) }, "text/csv", title)
+}
+
+/** Hands [file] to the app the person picks. It must be under a folder named in app/src/main/res/xml/file_paths.xml. */
+internal fun shareFile(context: Context, file: File, type: String, title: String) {
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-    val send = Intent(Intent.ACTION_SEND).setType("text/csv").putExtra(Intent.EXTRA_STREAM, uri)
+    val send = Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, uri)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     context.startActivity(Intent.createChooser(send, title))
 }
@@ -162,6 +167,7 @@ internal fun SettingsScreen(
     onDeleteWithPassword: (String) -> Unit,
     verificationSent: Boolean,
     onSendVerification: () -> Unit,
+    onOpenLogs: () -> Unit,
     onBack: () -> Unit,
 ) {
     val title = stringResource(R.string.feature_auth_settings_title)
@@ -239,6 +245,15 @@ internal fun SettingsScreen(
                     Choice(label = name, selected = languageTag == tag, onClick = { onLanguageChange(tag) })
                 }
             }
+            HorizontalDivider(Modifier.padding(top = 8.dp))
+
+            SectionTitle(stringResource(R.string.feature_auth_troubleshooting))
+            ListItem(
+                leadingContent = { AppIcon(AppIcons.BugReport, null) },
+                headlineContent = { Text(stringResource(R.string.feature_auth_logs)) },
+                supportingContent = { Text(stringResource(R.string.feature_auth_logs_hint)) },
+                modifier = Modifier.clickable(role = Role.Button, onClick = onOpenLogs),
+            )
             HorizontalDivider(Modifier.padding(top = 8.dp))
 
             ListItem(
@@ -382,6 +397,7 @@ private fun SettingsScreenPreview() {
             onDeleteWithPassword = {},
             verificationSent = false,
             onSendVerification = {},
+            onOpenLogs = {},
             onBack = {},
         )
     }

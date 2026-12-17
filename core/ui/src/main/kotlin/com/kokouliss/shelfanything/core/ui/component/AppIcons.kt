@@ -14,6 +14,7 @@ object AppIcons {
     val Add = R.drawable.core_ui_ic_add
     val ArrowBack = R.drawable.core_ui_ic_arrow_back
     val Barcode = R.drawable.core_ui_ic_qr_code_scanner
+    val BugReport = R.drawable.core_ui_ic_bug_report
     val Check = R.drawable.core_ui_ic_check
     val Close = R.drawable.core_ui_ic_close
     val ContentCopy = R.drawable.core_ui_ic_content_copy

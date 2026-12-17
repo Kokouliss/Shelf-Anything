@@ -53,6 +53,10 @@ Put the keys in `local.properties` at the root of the project (ignored by git), 
 
 Every merge to `main` builds the app and puts it on a release page. The newest build is always at <https://github.com/Kokouliss/Shelf-Anything/releases/latest/download/shelf-anything.apk>: open the link on the phone, install, and allow installs from the browser when Android asks. The same link updates the app in place. The build number on the release page is also the app's version, so a crash report in the Firebase console (Crashlytics) names the build it came from.
 
+## Logs for testing
+
+The app writes what it does and every error (sign-in, sync, each site it asks, each screen it opens, crashes) to `Android/data/com.shelfanything.app/files/logs/shelf-anything.log` on the phone. The easiest way to get it is **Settings → Logs**, then the share button, and send the file to yourself. The same screen shows the end of the log and can clear it. The file is kept to about 2 MB, with one older file beside it. Keys, tokens, emails and passwords are never written to it.
+
 ## Signing key (once, before the Play Store)
 
 Until the steps below are done, downloads are signed with the shared debug key from `app/debug.keystore`, which anyone can read. That is fine for trying the app out. For a store listing, and so that nobody else can build an "update" that installs over the app, make a key of your own:

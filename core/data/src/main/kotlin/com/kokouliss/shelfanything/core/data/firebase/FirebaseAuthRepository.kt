@@ -1,6 +1,5 @@
 package com.kokouliss.shelfanything.core.data.firebase
 
-import android.util.Log
 import com.google.firebase.FirebaseException
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.FirebaseTooManyRequestsException
@@ -10,6 +9,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.userProfileChangeRequest
+import com.kokouliss.shelfanything.core.data.log.AppLog
 import com.kokouliss.shelfanything.core.domain.model.User
 import com.kokouliss.shelfanything.core.domain.repository.AuthRepository
 import com.kokouliss.shelfanything.core.domain.repository.EmailAuthResult
@@ -22,6 +22,15 @@ internal class FirebaseAuthRepository @Inject constructor(
     private val auth: FirebaseAuth,
     private val items: FirestoreItemRepository,
 ) : AuthRepository {
+
+    init {
+        // The uid is Firebase's random id, never the name or the email.
+        auth.addAuthStateListener { state ->
+            val user = state.currentUser
+            val via = user?.providerData?.map { it.providerId }?.filter { it != "firebase" }
+            AppLog.i(TAG, if (user == null) "Signed out" else "Signed in as ${user.uid} via $via")
+        }
+    }
 
     override val currentUser: Flow<User?> = auth.userFlow().map { user ->
         user?.let {
@@ -39,7 +48,7 @@ internal class FirebaseAuthRepository @Inject constructor(
         auth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null)).await()
         true
     } catch (e: FirebaseException) {
-        Log.w(TAG, "Firebase rejected the Google sign-in", e)
+        AppLog.w(TAG, "Firebase rejected the Google sign-in", e)
         false
     }
 
@@ -65,7 +74,7 @@ internal class FirebaseAuthRepository @Inject constructor(
         auth.requireUser().sendEmailVerification().await()
         true
     } catch (e: FirebaseException) {
-        Log.w(TAG, "Could not send the confirmation email", e)
+        AppLog.w(TAG, "Could not send the confirmation email", e)
         false
     }
 
@@ -75,7 +84,7 @@ internal class FirebaseAuthRepository @Inject constructor(
             user.reload().await()
             if (user.isEmailVerified) user.getIdToken(true).await()
         } catch (e: FirebaseException) {
-            Log.w(TAG, "Could not check whether the email was confirmed", e)
+            AppLog.w(TAG, "Could not check whether the email was confirmed", e)
         }
     }
 
@@ -100,7 +109,7 @@ internal class FirebaseAuthRepository @Inject constructor(
         user.delete().await()
         true
     } catch (e: FirebaseException) {
-        Log.w(TAG, "Could not delete the account", e)
+        AppLog.w(TAG, "Could not delete the account", e)
         false
     }
 
@@ -108,7 +117,7 @@ internal class FirebaseAuthRepository @Inject constructor(
         block()
         EmailAuthResult.Success
     } catch (e: FirebaseException) {
-        Log.w(TAG, "Email sign-in did not work", e)
+        AppLog.w(TAG, "Email sign-in did not work", e)
         when (e) {
             is FirebaseNetworkException -> EmailAuthResult.Failed
             is FirebaseTooManyRequestsException -> EmailAuthResult.TooManyTries
@@ -118,7 +127,7 @@ internal class FirebaseAuthRepository @Inject constructor(
     }
 
     private companion object {
-        const val TAG = "ShelfAnythingAuth"
+        const val TAG = "Auth"
     }
 }
 
