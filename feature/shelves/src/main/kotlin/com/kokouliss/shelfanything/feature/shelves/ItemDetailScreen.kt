@@ -36,7 +36,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -127,6 +129,11 @@ internal fun ItemScreen(
     onRestoreComment: (Comment, Int) -> Unit,
     onBack: () -> Unit,
 ) {
+    val haptics = LocalHapticFeedback.current
+    val tick = { changed: Item ->
+        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+        onChange(changed)
+    }
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     var editingWatchedOn by rememberSaveable { mutableStateOf(false) }
     var editingNotes by rememberSaveable { mutableStateOf(false) }
@@ -213,10 +220,10 @@ internal fun ItemScreen(
                         onClick = { editingWatchedOn = true },
                     )
                     if (item.shelf.tracksEpisodes) {
-                        Counter(stringResource(R.string.feature_shelves_season), item.season) { onChange(item.copy(season = it)) }
-                        Counter(stringResource(R.string.feature_shelves_episode), item.episode) { onChange(item.copy(episode = it)) }
+                        Counter(stringResource(R.string.feature_shelves_season), item.season) { tick(item.copy(season = it)) }
+                        Counter(stringResource(R.string.feature_shelves_episode), item.episode) { tick(item.copy(episode = it)) }
                     }
-                    Counter(stringResource(R.string.feature_shelves_rewatches), item.rewatches) { onChange(item.copy(rewatches = it)) }
+                    Counter(stringResource(R.string.feature_shelves_rewatches), item.rewatches) { tick(item.copy(rewatches = it)) }
                 }
             }
 

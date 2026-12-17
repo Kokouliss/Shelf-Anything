@@ -34,7 +34,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -68,7 +70,13 @@ internal fun AddItemRoute(viewModel: AddItemViewModel, onBack: () -> Unit, onAdd
     val state by viewModel.state.collectAsStateWithLifecycle()
     val added by viewModel.added.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    LaunchedEffect(added) { added?.let(onAdded) }
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(added) {
+        added?.let {
+            haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+            onAdded(it)
+        }
+    }
     AddItemScreen(
         shelf = viewModel.shelf,
         state = state,

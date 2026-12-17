@@ -87,6 +87,7 @@
         <item>Write to us and Share the app, in Settings</item>
         <item>The build number in Settings, and this list after each update</item>
         <item>The app icon comes alive while the app starts, pages slide, and an Animations switch under Look</item>
+        <item>Checkboxes, switches and counters click under the finger, and an item landing on its shelf gives one firm tap</item>
     </string-array>
     <string name="feature_auth_write_to_us">Write to us</string>
     <string name="feature_auth_write_to_us_hint">A question, a wish or a fault, by email.</string>
