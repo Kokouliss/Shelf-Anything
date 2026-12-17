@@ -1,0 +1,102 @@
+# Every pull request runs the unit tests and lint, builds the debug app and puts it on a
+# pre-release named pr-<number> on the Releases page, so a change can be installed on a phone
+# before it merges. The pre-release is replaced on every push and deleted when the pull request
+# closes. Merges to main are built by release-apk.yml.
+name: Check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      # The same rule as the release build: a committed app/google-services.json wins over the secret.
+      - run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ] && [ ! -f app/google-services.json ]; then
+            echo "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          fi
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      - name: Run the unit tests and lint
+        # --continue: one run shows every module's errors, not only the first. Lint on the app
+        # checks its dependencies too (checkDependencies in build-logic).
+        run: ./gradlew --continue testDebugUnitTest :core:domain:test :app:lint
+      - name: Keep the reports of a failed check
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-reports
+          path: |
+            **/build/reports/tests/
+            **/build/reports/lint-results*.html
+            **/build/test-results/
+          if-no-files-found: ignore
+      - name: Build the app
+        run: |
+          ./gradlew :app:assembleDebug
+          mkdir -p out
+          cp app/build/outputs/apk/debug/app-debug.apk "out/shelf-anything-pr-${{ github.event.pull_request.number }}.apk"
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          RAWG_API_KEY: ${{ secrets.RAWG_API_KEY }}
+          BGG_API_TOKEN: ${{ secrets.BGG_API_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shelf-anything-app
+          path: out/*
+
+  # A separate job, so the build never holds a token that can write.
+  prerelease:
+    needs: check
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: shelf-anything-app
+      - name: Publish the test build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          tag="pr-$PR_NUMBER"
+          notes="Test build of pull request #$PR_NUMBER, replaced every time it changes. Open the APK on the phone; it installs over the version you have and your collection stays in the cloud."
+          gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$tag" --target "$PR_HEAD" --prerelease --title "PR #$PR_NUMBER: $PR_TITLE" --notes "$notes" shelf-anything-pr-*.apk
+
+  # The test build goes when the pull request closes, merged or not.
+  cleanup:
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release delete "pr-${{ github.event.pull_request.number }}" --yes --cleanup-tag 2>/dev/null || true
