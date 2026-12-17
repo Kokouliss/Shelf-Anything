@@ -21,6 +21,10 @@ data class AddItemKey(val shelf: Shelf) : NavKey
 @Serializable
 data class ItemKey(val id: String) : NavKey
 
+/** One search box over every shelf. */
+@Serializable
+data object SearchKey : NavKey
+
 fun EntryProviderScope<NavKey>.shelvesEntries(
     onBack: () -> Unit,
     onOpenShelf: (Shelf) -> Unit,
@@ -29,8 +33,10 @@ fun EntryProviderScope<NavKey>.shelvesEntries(
     /** A new item is on its shelf; its page takes the place of the add screen. */
     onItemAdded: (String) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenSearch: () -> Unit,
 ) {
-    entry<HomeKey> { HomeRoute(onOpenShelf = onOpenShelf, onOpenSettings = onOpenSettings) }
+    entry<HomeKey> { HomeRoute(onOpenShelf = onOpenShelf, onOpenItem = onOpenItem, onOpenSearch = onOpenSearch, onOpenSettings = onOpenSettings) }
+    entry<SearchKey> { SearchRoute(onBack = onBack, onOpenItem = onOpenItem) }
     entry<ShelfKey> { key ->
         ShelfRoute(shelf = key.shelf, onBack = onBack, onAddItem = { onAddItem(key.shelf) }, onOpenItem = onOpenItem)
     }

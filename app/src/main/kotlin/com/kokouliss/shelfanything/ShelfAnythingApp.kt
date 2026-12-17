@@ -45,6 +45,7 @@ import com.kokouliss.shelfanything.feature.shelves.HomeKey
 import com.kokouliss.shelfanything.feature.shelves.ItemKey
 import com.kokouliss.shelfanything.feature.shelves.ShelfKey
 import com.kokouliss.shelfanything.feature.shelves.ShelfPickerRoute
+import com.kokouliss.shelfanything.feature.shelves.SearchKey
 import com.kokouliss.shelfanything.feature.shelves.shelvesEntries
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -147,6 +148,7 @@ private fun SignedInNavigation() {
                     backStack.add(ItemKey(id))
                 },
                 onOpenSettings = { backStack.add(SettingsKey) },
+                onOpenSearch = { backStack.add(SearchKey) },
             )
             settingsEntries(onBack = goBack, onOpenLogs = { backStack.add(LogsKey) }, onOpenHelp = { backStack.add(HelpKey) })
         },

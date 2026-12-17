@@ -94,6 +94,7 @@
         <item>The app icon comes alive while the app starts, pages slide, and an Animations switch under Look</item>
         <item>Checkboxes, switches and counters click under the finger, and an item landing on its shelf gives one firm tap</item>
         <item>Sort a shelf by title, author or year from its top bar; each shelf remembers its order and filters; Cover size under Look</item>
+        <item>Search every shelf at once from Home, and the covers you opened last at the top of Home</item>
     </string-array>
     <string name="feature_auth_write_to_us">Write to us</string>
     <string name="feature_auth_write_to_us_hint">A question, a wish or a fault, by email.</string>

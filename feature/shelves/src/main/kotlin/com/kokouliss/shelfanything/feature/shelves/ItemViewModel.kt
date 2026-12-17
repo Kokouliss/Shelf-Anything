@@ -23,7 +23,12 @@ internal class ItemViewModel @AssistedInject constructor(
     @Assisted private val id: String,
     private val items: ItemRepository,
     private val lastRemoval: LastRemoval,
+    recentItems: RecentItems,
 ) : ViewModel() {
+
+    init {
+        recentItems.opened(id)
+    }
 
     @AssistedFactory
     interface Factory {

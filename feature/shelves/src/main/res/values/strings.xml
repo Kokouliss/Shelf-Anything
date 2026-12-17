@@ -63,4 +63,7 @@
     <string name="feature_shelves_sort_title">Title</string>
     <string name="feature_shelves_sort_creator">Author or artist</string>
     <string name="feature_shelves_sort_year">Year</string>
+    <string name="feature_shelves_search_all">Search all shelves</string>
+    <string name="feature_shelves_search_all_body">Type a title or a name; every shelf is searched.</string>
+    <string name="feature_shelves_recent">Recently opened</string>
 </resources>
