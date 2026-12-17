@@ -40,7 +40,7 @@ Each shelf searches one site. Most need nothing; three need a free key. A shelf 
 | Books, comics, manga, audiobooks | [Open Library](https://openlibrary.org/developers/api) | none |
 | Movies | [TMDB](https://www.themoviedb.org/settings/api) | `TMDB_API_KEY` (free, instant) |
 | Series | [TVmaze](https://www.tvmaze.com/api) | none |
-| Anime | [Jikan](https://jikan.moe) (MyAnimeList) | none |
+| Anime | [AniList](https://anilist.co/graphiql), [Jikan](https://jikan.moe) (MyAnimeList) as backup | none |
 | CDs, vinyl, cassettes | [MusicBrainz](https://musicbrainz.org/doc/MusicBrainz_API) + Cover Art Archive | none |
 | Video games | [RAWG](https://rawg.io/apidocs) | `RAWG_API_KEY` (free, instant) |
 | Board games | [BoardGameGeek](https://boardgamegeek.com/wiki/page/BGG_XML_API2) | `BGG_API_TOKEN` (free, [register the app](https://boardgamegeek.com/applications), approval can take days) |

@@ -15,8 +15,10 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 
 /** The name the metadata sites see. MusicBrainz refuses requests without one that names the app and a contact. */
 internal const val USER_AGENT = "ShelfAnything/0.1 (https://github.com/Kokouliss/Shelf-Anything)"
@@ -29,25 +31,32 @@ internal const val USER_AGENT = "ShelfAnything/0.1 (https://github.com/Kokouliss
 @Singleton
 internal class Http @Inject constructor(private val client: OkHttpClient) {
 
-    suspend fun get(url: String, headers: Map<String, String> = emptyMap()): String? = withContext(Dispatchers.IO) {
-        val request = Request.Builder().url(url).header("User-Agent", USER_AGENT).apply {
+    suspend fun get(url: String, headers: Map<String, String> = emptyMap()): String? =
+        send(Request.Builder().url(url).header("User-Agent", USER_AGENT).apply {
             headers.forEach { (name, value) -> header(name, value) }
-        }.build()
-        val safeUrl = AppLog.redact(url)
+        }.build())
+
+    /** One POST of a JSON body, for sites with a GraphQL endpoint (AniList). Same retry as [get]. */
+    suspend fun postJson(url: String, body: String): String? =
+        send(Request.Builder().url(url).header("User-Agent", USER_AGENT).header("Accept", "application/json")
+            .post(body.toRequestBody("application/json".toMediaType())).build())
+
+    private suspend fun send(request: Request): String? = withContext(Dispatchers.IO) {
+        val label = "${request.method} ${AppLog.redact(request.url.toString())}"
         for (attempt in 1..2) {
             val started = System.currentTimeMillis()
             val (code, body) = try {
                 client.newCall(request).execute().use { response -> response.code to response.body.string() }
             } catch (e: IOException) {
-                AppLog.w(TAG, "GET $safeUrl: could not reach the site", e)
+                AppLog.w(TAG, "$label: could not reach the site", e)
                 return@withContext null
             }
             val ms = System.currentTimeMillis() - started
             if (code in 200..299) {
-                AppLog.d(TAG, "GET $safeUrl: $code in $ms ms")
+                AppLog.d(TAG, "$label: $code in $ms ms")
                 return@withContext body
             }
-            AppLog.w(TAG, "GET $safeUrl: $code in $ms ms: ${body.take(200).replace(Regex("\\s+"), " ").trim()}")
+            AppLog.w(TAG, "$label: $code in $ms ms: ${body.take(200).replace(Regex("\\s+"), " ").trim()}")
             if (attempt == 1 && (code == 429 || code == 503)) delay(RETRY_AFTER_MS) else return@withContext null
         }
         null
