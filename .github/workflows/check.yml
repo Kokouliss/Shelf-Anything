@@ -1,0 +1,60 @@
+# Every pull request is tested and built before it merges: the unit tests of every module, lint, and
+# the debug app, kept as an artifact for a week. Merges to main are built and published by
+# release-apk.yml.
+name: Check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  # A newer push replaces the check of the one before it.
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      # The same rule as the release: a committed app/google-services.json wins over the secret.
+      - run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ] && [ ! -f app/google-services.json ]; then
+            echo "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          fi
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      - name: Run the unit tests and lint
+        # --continue: one run shows every module's errors, not only the first. Lint on the app
+        # checks its dependencies too (checkDependencies in build-logic).
+        run: ./gradlew --continue testDebugUnitTest :core:domain:test :app:lint
+      - name: Keep the reports of a failed check
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-reports
+          path: |
+            **/build/reports/tests/
+            **/build/reports/lint-results*.html
+            **/build/test-results/
+          if-no-files-found: ignore
+      - name: Build the test app
+        run: ./gradlew :app:assembleDebug
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          RAWG_API_KEY: ${{ secrets.RAWG_API_KEY }}
+          BGG_API_TOKEN: ${{ secrets.BGG_API_TOKEN }}
+      - name: Keep the test app
+        uses: actions/upload-artifact@v4
+        with:
+          name: shelf-anything-pr-${{ github.event.pull_request.number }}
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
