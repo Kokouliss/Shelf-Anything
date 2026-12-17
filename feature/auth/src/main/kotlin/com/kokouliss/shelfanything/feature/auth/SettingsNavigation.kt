@@ -11,7 +11,12 @@ data object SettingsKey : NavKey
 @Serializable
 data object LogsKey : NavKey
 
-fun EntryProviderScope<NavKey>.settingsEntries(onBack: () -> Unit, onOpenLogs: () -> Unit) {
-    entry<SettingsKey> { SettingsRoute(onBack = onBack, onOpenLogs = onOpenLogs) }
+/** Questions and answers, under Settings. */
+@Serializable
+data object HelpKey : NavKey
+
+fun EntryProviderScope<NavKey>.settingsEntries(onBack: () -> Unit, onOpenLogs: () -> Unit, onOpenHelp: () -> Unit) {
+    entry<SettingsKey> { SettingsRoute(onBack = onBack, onOpenLogs = onOpenLogs, onOpenHelp = onOpenHelp) }
     entry<LogsKey> { LogsRoute(onBack = onBack) }
+    entry<HelpKey> { HelpScreen(onBack = onBack) }
 }

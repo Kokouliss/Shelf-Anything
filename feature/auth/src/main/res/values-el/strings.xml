@@ -47,6 +47,51 @@
     <string name="feature_auth_appearance_dark">Σκούρα</string>
     <string name="feature_auth_language">Γλώσσα</string>
     <string name="feature_auth_same_as_phone">Ίδια με του κινητού</string>
+    <string name="feature_auth_look">Εμφάνιση</string>
+    <string name="feature_auth_appearance_hint">Η σκούρα είναι το ίδιο ράφι τη νύχτα, πάνω στο μελάνι του λογότυπου.</string>
+
+    <!-- Βοήθεια: κάθε ερώτηση με την απάντησή της. Οι απαντήσεις λένε τα κουμπιά με το όνομά τους, οπότε αλλάζουν μαζί. -->
+    <string name="feature_auth_help">Βοήθεια</string>
+    <string name="feature_auth_help_hint">Δέκα σύντομες απαντήσεις.</string>
+    <string name="feature_auth_help_q_add">Πώς προσθέτω κάτι;</string>
+    <string name="feature_auth_help_a_add">Άνοιξε ένα ράφι και πάτησε Προσθήκη. Ψάξε με τον τίτλο, ή πάτησε το κουμπί του barcode και στρέψε την κάμερα στο barcode στο πίσω μέρος. Αν η σελίδα δεν το ξέρει, πάτησε Προσθήκη με το χέρι και γράψε το.</string>
+    <string name="feature_auth_help_q_flags">Τι σημαίνουν Το έχω, Το θέλω και Διαβασμένο;</string>
+    <string name="feature_auth_help_a_flags">Τρία ξεχωριστά σημάδια σε κάθε αντικείμενο. Το έχω: είναι δικό σου. Το θέλω: θα το ήθελες. Διαβασμένο, Το είδα, Το άκουσα ή Το έπαιξα: το τελείωσες. Κάθε συνδυασμός κάνει: ένα βιβλίο μπορεί να είναι διαβασμένο χωρίς να το έχεις.</string>
+    <string name="feature_auth_help_q_shelves">Λείπει ένα ράφι που συλλέγω.</string>
+    <string name="feature_auth_help_a_shelves">Ενεργοποίησέ το στα Ράφια, στις Ρυθμίσεις. Ένα ράφι που κλείνεις κρατά ό,τι έχει και το ξαναδείχνει όταν ανοίξει.</string>
+    <string name="feature_auth_help_q_not_found">Η αναζήτηση δεν βρίσκει τίποτα, ή βρίσκει λάθος.</string>
+    <string name="feature_auth_help_a_not_found">Κάθε ράφι ρωτά μία σελίδα: Open Library για βιβλία, TMDB για ταινίες, TVmaze για σειρές, MusicBrainz για μουσική, και ούτω καθεξής. Δοκίμασε άλλη γραφή ή τον πρωτότυπο τίτλο. Αν πάλι δεν υπάρχει, η Προσθήκη με το χέρι κρατά το barcode που σάρωσες.</string>
+    <string name="feature_auth_help_q_edition">Πού δηλώνω φυσικό ή ψηφιακό;</string>
+    <string name="feature_auth_help_a_edition">Στη σελίδα του αντικειμένου, στην Κατάσταση, μόλις ανοίξεις το Το έχω. Οι ταινίες σε δίσκο παίρνουν και DVD, Blu-ray ή 4K. Κάθε ράφι έχει φίλτρα Φυσικό και Ψηφιακό πάνω από τα εξώφυλλα.</string>
+    <string name="feature_auth_help_q_series">Πώς παρακολουθώ μια σειρά;</string>
+    <string name="feature_auth_help_a_series">Άνοιξε τη σειρά και όρισε Το είδα σε, Σεζόν και Επεισόδιο στην Κατάσταση. Ταινίες, σειρές και anime μετρούν και Επαναλήψεις.</string>
+    <string name="feature_auth_help_q_stored">Πού φυλάγεται η συλλογή μου;</string>
+    <string name="feature_auth_help_a_stored">Στο cloud, στον λογαριασμό σου, με ένα αντίγραφο σε αυτό το κινητό, ώστε η εφαρμογή να δουλεύει χωρίς σήμα και να συγχρονίζει μετά. Συνδέσου σε άλλο κινητό και τα ίδια ράφια είναι εκεί.</string>
+    <string name="feature_auth_help_q_out">Μπορώ να πάρω τη συλλογή μου έξω από την εφαρμογή;</string>
+    <string name="feature_auth_help_a_out">Ναι. Στις Ρυθμίσεις, η Κοινοποίηση της συλλογής τη στέλνει ως κείμενο και η Εξαγωγή σε CSV φτιάχνει αρχείο για υπολογιστικό φύλλο με κάθε στοιχείο. Η Κοινοποίηση στη σελίδα ενός αντικειμένου στέλνει μόνο αυτό.</string>
+    <string name="feature_auth_help_q_wrong">Κάτι πήγε στραβά.</string>
+    <string name="feature_auth_help_a_wrong">Άνοιξε το Αρχείο καταγραφής στις Ρυθμίσεις και στείλε το, ή πάτησε Γράψε μας. Το αρχείο λέει τι έκανε η εφαρμογή και δεν κρατά κλειδιά, κωδικούς ή email.</string>
+    <string name="feature_auth_help_q_leave">Πώς διαγράφω τον λογαριασμό μου;</string>
+    <string name="feature_auth_help_a_leave">Διαγραφή λογαριασμού, στο τέλος των Ρυθμίσεων. Ό,τι έχεις στα ράφια σου φεύγει μαζί του, οριστικά. Ο λογαριασμός Google σου δεν πειράζεται.</string>
+
+    <!-- Σχετικά με την εφαρμογή, στις Ρυθμίσεις. -->
+    <string name="feature_auth_about">Σχετικά</string>
+    <string name="feature_auth_build">Έκδοση %1$d</string>
+    <string name="feature_auth_build_hint">Πάτησε για να δεις τι νέο υπάρχει.</string>
+    <string name="feature_auth_whats_new">Τι νέο υπάρχει</string>
+    <string-array name="feature_auth_whats_new_items">
+        <item>Ρυθμίσεις: μία γραμμή για κάθε επιλογή, και Βοήθεια με δέκα σύντομες απαντήσεις</item>
+        <item>Γράψε μας και Μοιράσου την εφαρμογή, στις Ρυθμίσεις</item>
+        <item>Ο αριθμός έκδοσης στις Ρυθμίσεις, και αυτή η λίστα μετά από κάθε ενημέρωση</item>
+    </string-array>
+    <string name="feature_auth_write_to_us">Γράψε μας</string>
+    <string name="feature_auth_write_to_us_hint">Μια ερώτηση, μια ευχή ή ένα πρόβλημα, με email.</string>
+    <string name="feature_auth_write_to_us_subject">Shelf Anything</string>
+    <string name="feature_auth_write_to_us_body">\n\n—\nΈκδοση %1$d, Android %2$s, %3$s</string>
+    <string name="feature_auth_share_app">Μοιράσου την εφαρμογή</string>
+    <string name="feature_auth_share_app_hint">Στείλε σε έναν φίλο τον σύνδεσμο λήψης.</string>
+    <string name="feature_auth_share_app_text">Shelf Anything: κάθε βιβλίο, ταινία, δίσκος και παιχνίδι που έχεις ή θέλεις, σε ένα ράφι. %1$s</string>
+    <string name="feature_auth_no_app">Καμία εφαρμογή σε αυτό το κινητό δεν ανοίγει αυτό.</string>
     <string name="feature_auth_troubleshooting">Αντιμετώπιση προβλημάτων</string>
     <string name="feature_auth_logs">Αρχείο καταγραφής</string>
     <string name="feature_auth_logs_hint">Τι έκανε η εφαρμογή και κάθε σφάλμα, για να βρεθεί τι πήγε στραβά. Στείλε το όταν αναφέρεις ένα πρόβλημα.</string>

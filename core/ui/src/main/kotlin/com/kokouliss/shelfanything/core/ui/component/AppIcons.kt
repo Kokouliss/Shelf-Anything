@@ -13,6 +13,7 @@ import com.kokouliss.shelfanything.core.ui.R
 object AppIcons {
     val Add = R.drawable.core_ui_ic_add
     val ArrowBack = R.drawable.core_ui_ic_arrow_back
+    val ArrowDropDown = R.drawable.core_ui_ic_arrow_drop_down
     val Barcode = R.drawable.core_ui_ic_qr_code_scanner
     val BugReport = R.drawable.core_ui_ic_bug_report
     val Check = R.drawable.core_ui_ic_check
@@ -20,6 +21,8 @@ object AppIcons {
     val ContentCopy = R.drawable.core_ui_ic_content_copy
     val Delete = R.drawable.core_ui_ic_delete
     val Edit = R.drawable.core_ui_ic_edit
+    val Help = R.drawable.core_ui_ic_help
+    val Info = R.drawable.core_ui_ic_info
     val Logout = R.drawable.core_ui_ic_logout
     val Mail = R.drawable.core_ui_ic_mail
     val MoreVert = R.drawable.core_ui_ic_more_vert

@@ -47,6 +47,51 @@
     <string name="feature_auth_appearance_dark">Dark</string>
     <string name="feature_auth_language">Language</string>
     <string name="feature_auth_same_as_phone">Same as phone</string>
+    <string name="feature_auth_look">Look</string>
+    <string name="feature_auth_appearance_hint">Dark is the same shelf at night, on the ink of the logo.</string>
+
+    <!-- Help: each question with its answer. The answers name the app's own buttons, so change both together. -->
+    <string name="feature_auth_help">Help</string>
+    <string name="feature_auth_help_hint">Ten short answers.</string>
+    <string name="feature_auth_help_q_add">How do I add something?</string>
+    <string name="feature_auth_help_a_add">Open a shelf and tap Add. Search by title, or tap the barcode button and point the camera at the barcode on the back. If the site does not know it, tap Add by hand and type it in.</string>
+    <string name="feature_auth_help_q_flags">What do Own, Want and Read mean?</string>
+    <string name="feature_auth_help_a_flags">Three separate marks on every item. Own: it is yours. Want: you would like it. Read, Watched, Listened or Played: you are through with it. Any mix is fine; a book can be read and not owned.</string>
+    <string name="feature_auth_help_q_shelves">A shelf I collect is missing.</string>
+    <string name="feature_auth_help_a_shelves">Switch it on under Shelves in Settings. A shelf you switch off keeps its items and shows them again when it comes back.</string>
+    <string name="feature_auth_help_q_not_found">The search finds nothing, or the wrong thing.</string>
+    <string name="feature_auth_help_a_not_found">Each shelf asks one site: Open Library for books, TMDB for movies, TVmaze for series, MusicBrainz for music, and so on. Try another spelling or the original title. If it is still not there, Add by hand keeps the barcode you scanned.</string>
+    <string name="feature_auth_help_q_edition">Where do I say physical or digital?</string>
+    <string name="feature_auth_help_a_edition">On the item page, under Status, once Own is on. Movies on disc also take DVD, Blu-ray or 4K. Each shelf has a Physical and a Digital filter above its covers.</string>
+    <string name="feature_auth_help_q_series">How do I keep track of a series?</string>
+    <string name="feature_auth_help_a_series">Open the series and set Watched on, Season and Episode under Status. Movies, series and anime also count Rewatches.</string>
+    <string name="feature_auth_help_q_stored">Where is my collection kept?</string>
+    <string name="feature_auth_help_a_stored">In the cloud, under your account, with a copy on this phone, so the app works without a signal and catches up later. Sign in on another phone and the same shelves are there.</string>
+    <string name="feature_auth_help_q_out">Can I take my collection out of the app?</string>
+    <string name="feature_auth_help_a_out">Yes. In Settings, Share your collection sends it as text and Export as CSV makes a spreadsheet file with every detail. Share on an item page sends that one item.</string>
+    <string name="feature_auth_help_q_wrong">Something went wrong.</string>
+    <string name="feature_auth_help_a_wrong">Open Logs in Settings and share the file, or tap Write to us. The log says what the app did and holds no keys, passwords or emails.</string>
+    <string name="feature_auth_help_q_leave">How do I delete my account?</string>
+    <string name="feature_auth_help_a_leave">Delete account, at the end of Settings. Everything on your shelves goes with it, for good. Your Google account itself is not touched.</string>
+
+    <!-- About the app, in Settings. -->
+    <string name="feature_auth_about">About</string>
+    <string name="feature_auth_build">Build %1$d</string>
+    <string name="feature_auth_build_hint">Tap for what is new.</string>
+    <string name="feature_auth_whats_new">What\'s new</string>
+    <string-array name="feature_auth_whats_new_items">
+        <item>Settings: one row per choice, and Help with ten short answers</item>
+        <item>Write to us and Share the app, in Settings</item>
+        <item>The build number in Settings, and this list after each update</item>
+    </string-array>
+    <string name="feature_auth_write_to_us">Write to us</string>
+    <string name="feature_auth_write_to_us_hint">A question, a wish or a fault, by email.</string>
+    <string name="feature_auth_write_to_us_subject">Shelf Anything</string>
+    <string name="feature_auth_write_to_us_body">\n\n—\nBuild %1$d, Android %2$s, %3$s</string>
+    <string name="feature_auth_share_app">Share the app</string>
+    <string name="feature_auth_share_app_hint">Send a friend the download link.</string>
+    <string name="feature_auth_share_app_text">Shelf Anything: every book, film, record and game you own or want, on one shelf. %1$s</string>
+    <string name="feature_auth_no_app">No app on this phone can open that.</string>
     <string name="feature_auth_troubleshooting">Troubleshooting</string>
     <string name="feature_auth_logs">Logs</string>
     <string name="feature_auth_logs_hint">What the app did and every error, for finding out what went wrong. Share it when you report a problem.</string>
