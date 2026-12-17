@@ -14,6 +14,43 @@
       },
       "oauth_client": [
         {
+          "client_id": "298822829514-p0iac5vql93qqit9530i174o8b0q43gi.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kokouliss.shelfanything",
+            "certificate_hash": "5ebf9c15bdefa2d288f0b239018ca55a485e2ae8"
+          }
+        },
+        {
+          "client_id": "298822829514-j9u5m3fnj0pj8cqc9qkhorqal9luaftq.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDzTmIPbEUuGFgAV8133ppCNAV9qqlUypU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "298822829514-j9u5m3fnj0pj8cqc9qkhorqal9luaftq.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:298822829514:android:724d7ce569993505ae3b33",
+        "android_client_info": {
+          "package_name": "com.shelfanything.app"
+        }
+      },
+      "oauth_client": [
+        {
           "client_id": "298822829514-j9u5m3fnj0pj8cqc9qkhorqal9luaftq.apps.googleusercontent.com",
           "client_type": 3
         }
