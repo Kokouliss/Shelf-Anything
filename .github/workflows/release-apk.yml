@@ -26,10 +26,10 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
-      # The Firebase project file is not committed; the workflow writes it from a secret (see
-      # "Set up Firebase" in the README). Without it the app builds but shows "Setup needed".
+      # A committed app/google-services.json is used as it is. Otherwise the workflow writes it from
+      # a secret (see "Set up Firebase" in the README). Without either the app builds but shows "Setup needed".
       - run: |
-          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+          if [ -n "$GOOGLE_SERVICES_JSON" ] && [ ! -f app/google-services.json ]; then
             echo "$GOOGLE_SERVICES_JSON" > app/google-services.json
           fi
         env:
