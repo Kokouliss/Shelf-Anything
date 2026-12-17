@@ -150,6 +150,7 @@ internal fun SettingsRoute(onBack: () -> Unit, onOpenLogs: () -> Unit, onOpenHel
         onOpenHelp = onOpenHelp,
         onShareApp = { shareApp(context) },
         onWriteToUs = { writeToUs(context) },
+        onOpenPrivacy = { openPrivacy(context) },
         onOpenLogs = onOpenLogs,
         onBack = onBack,
     )
@@ -200,6 +201,7 @@ internal fun SettingsScreen(
     onOpenHelp: () -> Unit,
     onShareApp: () -> Unit,
     onWriteToUs: () -> Unit,
+    onOpenPrivacy: () -> Unit,
     onOpenLogs: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -310,6 +312,13 @@ internal fun SettingsScreen(
                 hint = stringResource(R.string.feature_auth_write_to_us_hint),
                 icon = AppIcons.Mail,
                 onClick = onWriteToUs,
+            )
+            SettingRow(
+                title = stringResource(R.string.feature_auth_privacy),
+                hint = stringResource(R.string.feature_auth_privacy_hint),
+                icon = AppIcons.Policy,
+                trailingIcon = AppIcons.OpenInNew,
+                onClick = onOpenPrivacy,
             )
             // The first question when a change cannot be seen is which build the phone runs.
             SettingRow(
@@ -463,6 +472,7 @@ private fun SettingsScreenPreview() {
             onOpenHelp = {},
             onShareApp = {},
             onWriteToUs = {},
+            onOpenPrivacy = {},
             onOpenLogs = {},
             onBack = {},
         )

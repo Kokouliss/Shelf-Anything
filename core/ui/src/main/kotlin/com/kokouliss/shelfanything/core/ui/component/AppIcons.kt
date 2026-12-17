@@ -27,6 +27,7 @@ object AppIcons {
     val Mail = R.drawable.core_ui_ic_mail
     val MoreVert = R.drawable.core_ui_ic_more_vert
     val OpenInNew = R.drawable.core_ui_ic_open_in_new
+    val Policy = R.drawable.core_ui_ic_policy
     val Refresh = R.drawable.core_ui_ic_refresh
     val Search = R.drawable.core_ui_ic_search
     val Settings = R.drawable.core_ui_ic_settings

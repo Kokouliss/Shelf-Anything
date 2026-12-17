@@ -95,7 +95,10 @@
         <item>Τα κουτάκια, οι διακόπτες και οι μετρητές κάνουν κλικ κάτω από το δάχτυλο, και ένα αντικείμενο που μπαίνει στο ράφι δίνει ένα σταθερό χτύπημα</item>
         <item>Ταξινόμηση ραφιού κατά τίτλο, συγγραφέα ή έτος από την πάνω μπάρα· κάθε ράφι θυμάται τη σειρά και τα φίλτρα του· Μέγεθος εξωφύλλου στην Εμφάνιση</item>
         <item>Αναζήτηση σε όλα τα ράφια μαζί από την αρχική, και τα εξώφυλλα που άνοιξες τελευταία στην κορυφή της</item>
+        <item>Η πολιτική απορρήτου στις Ρυθμίσεις, στο Σχετικά</item>
     </string-array>
+    <string name="feature_auth_privacy">Πολιτική απορρήτου</string>
+    <string name="feature_auth_privacy_hint">Τι κρατά η εφαρμογή για σένα, και πώς σβήνεις τον λογαριασμό σου.</string>
     <string name="feature_auth_write_to_us">Γράψε μας</string>
     <string name="feature_auth_write_to_us_hint">Μια ερώτηση, μια ευχή ή ένα πρόβλημα, με email.</string>
     <string name="feature_auth_write_to_us_subject">Shelf Anything</string>
