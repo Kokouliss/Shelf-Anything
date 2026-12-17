@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
@@ -37,6 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.paneTitle
@@ -49,8 +52,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kokouliss.shelfanything.core.domain.model.Edition
 import com.kokouliss.shelfanything.core.domain.model.Item
+import com.kokouliss.shelfanything.core.domain.model.ItemSort
 import com.kokouliss.shelfanything.core.domain.model.MAX_TEXT
 import com.kokouliss.shelfanything.core.domain.model.Shelf
+import com.kokouliss.shelfanything.core.domain.model.sortItems
 import com.kokouliss.shelfanything.core.ui.R as CoreR
 import com.kokouliss.shelfanything.core.ui.component.AppIcon
 import com.kokouliss.shelfanything.core.ui.component.AppIcons
@@ -63,10 +68,8 @@ import com.kokouliss.shelfanything.core.ui.component.doneLabel
 import com.kokouliss.shelfanything.core.ui.component.label
 import com.kokouliss.shelfanything.core.ui.component.pageWidth
 import com.kokouliss.shelfanything.core.ui.component.pressScale
+import com.kokouliss.shelfanything.core.ui.settings.coverSize
 import com.kokouliss.shelfanything.core.ui.theme.ShelfAnythingTheme
-
-/** The flag filter above a shelf. */
-private enum class Flag { ALL, OWN, WANT, DONE }
 
 @Composable
 internal fun ShelfRoute(
@@ -104,9 +107,14 @@ internal fun ShelfScreen(
     onOpenItem: (String) -> Unit,
 ) {
     val name = stringResource(shelf.label())
+    val context = LocalContext.current
+    val memory = remember(shelf) { ShelfMemory(context, shelf) }
+    val coverWidth = remember { coverSize(context).widthDp.dp }
     var query by rememberSaveable { mutableStateOf("") }
-    var flag by rememberSaveable { mutableStateOf(Flag.ALL) }
-    var edition by rememberSaveable { mutableStateOf<Edition?>(null) }
+    var sort by rememberSaveable { mutableStateOf(memory.sort) }
+    var flag by rememberSaveable { mutableStateOf(memory.flag) }
+    var edition by rememberSaveable { mutableStateOf(memory.edition) }
+    var sortMenuOpen by rememberSaveable { mutableStateOf(false) }
     val snackbarHost = remember { SnackbarHostState() }
     val undo = stringResource(CoreR.string.core_ui_undo)
     val left = removed?.let { stringResource(R.string.feature_shelves_removed, it.title) }
@@ -120,7 +128,28 @@ internal fun ShelfScreen(
     Scaffold(
         modifier = Modifier.semantics { paneTitle = name },
         snackbarHost = { SnackbarHost(snackbarHost) },
-        topBar = { TopAppBar(title = { Text(name) }, navigationIcon = { BackButton(onBack) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(name) },
+                navigationIcon = { BackButton(onBack) },
+                actions = {
+                    IconButton(onClick = { sortMenuOpen = true }) { AppIcon(AppIcons.Sort, stringResource(R.string.feature_shelves_sort)) }
+                    DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
+                        ItemSort.entries.forEach { option ->
+                            DropdownMenuItem(
+                                text = { Text(stringResource(option.label())) },
+                                trailingIcon = if (option == sort) ({ AppIcon(AppIcons.Check, null) }) else null,
+                                onClick = {
+                                    sortMenuOpen = false
+                                    sort = option
+                                    memory.sort = option
+                                },
+                            )
+                        }
+                    }
+                },
+            )
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onAddItem,
@@ -152,13 +181,23 @@ internal fun ShelfScreen(
                         Flag.WANT -> CoreR.string.core_ui_want
                         Flag.DONE -> shelf.doneLabel()
                     }
-                    FilterChip(selected = flag == f, onClick = { flag = f }, label = { Text(stringResource(label)) })
+                    FilterChip(
+                        selected = flag == f,
+                        onClick = {
+                            flag = f
+                            memory.flag = f
+                        },
+                        label = { Text(stringResource(label)) },
+                    )
                 }
                 if (shelf.hasEdition) {
                     Edition.entries.forEach { e ->
                         FilterChip(
                             selected = edition == e,
-                            onClick = { edition = if (edition == e) null else e },
+                            onClick = {
+                                edition = if (edition == e) null else e
+                                memory.edition = edition
+                            },
                             label = { Text(stringResource(e.label())) },
                         )
                     }
@@ -168,16 +207,19 @@ internal fun ShelfScreen(
                 LoadingBox()
                 return@Column
             }
-            val shown = items.filter { item ->
-                when (flag) {
-                    Flag.ALL -> true
-                    Flag.OWN -> item.own
-                    Flag.WANT -> item.want
-                    Flag.DONE -> item.done
-                } &&
-                    (edition == null || item.edition == edition) &&
-                    (query.isBlank() || item.title.contains(query, ignoreCase = true) || item.creator.contains(query, ignoreCase = true))
-            }
+            val shown = sortItems(
+                items.filter { item ->
+                    when (flag) {
+                        Flag.ALL -> true
+                        Flag.OWN -> item.own
+                        Flag.WANT -> item.want
+                        Flag.DONE -> item.done
+                    } &&
+                        (edition == null || item.edition == edition) &&
+                        (query.isBlank() || item.title.contains(query, ignoreCase = true) || item.creator.contains(query, ignoreCase = true))
+                },
+                sort,
+            )
             if (shown.isEmpty()) {
                 if (items.isEmpty()) {
                     EmptyState(AppIcons.Add, stringResource(R.string.feature_shelves_empty_title), stringResource(R.string.feature_shelves_empty_body))
@@ -186,7 +228,7 @@ internal fun ShelfScreen(
                 }
             } else {
                 BoxWithConstraints {
-                    val columns = (maxWidth / 132.dp).toInt().coerceIn(3, 6)
+                    val columns = (maxWidth / coverWidth).toInt().coerceIn(2, 8)
                     LazyColumn(
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
                         verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -197,6 +239,13 @@ internal fun ShelfScreen(
             }
         }
     }
+}
+
+private fun ItemSort.label(): Int = when (this) {
+    ItemSort.ADDED -> R.string.feature_shelves_sort_added
+    ItemSort.TITLE -> R.string.feature_shelves_sort_title
+    ItemSort.CREATOR -> R.string.feature_shelves_sort_creator
+    ItemSort.YEAR -> R.string.feature_shelves_sort_year
 }
 
 /** The covers of one row standing on a plank, with their titles under it. */

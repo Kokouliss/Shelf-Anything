@@ -48,6 +48,11 @@
     <string name="feature_auth_language">Language</string>
     <string name="feature_auth_same_as_phone">Same as phone</string>
     <string name="feature_auth_look">Look</string>
+    <string name="feature_auth_cover_size">Cover size</string>
+    <string name="feature_auth_cover_size_hint">How many covers stand in a row on a shelf.</string>
+    <string name="feature_auth_cover_small">Small</string>
+    <string name="feature_auth_cover_medium">Medium</string>
+    <string name="feature_auth_cover_large">Large</string>
     <string name="feature_auth_animations">Animations</string>
     <string name="feature_auth_animations_hint">Off, pages and the loader hold still. Takes effect on the next screen you open.</string>
     <string name="feature_auth_appearance_hint">Dark is the same shelf at night, on the ink of the logo.</string>
@@ -88,6 +93,7 @@
         <item>The build number in Settings, and this list after each update</item>
         <item>The app icon comes alive while the app starts, pages slide, and an Animations switch under Look</item>
         <item>Checkboxes, switches and counters click under the finger, and an item landing on its shelf gives one firm tap</item>
+        <item>Sort a shelf by title, author or year from its top bar; each shelf remembers its order and filters; Cover size under Look</item>
     </string-array>
     <string name="feature_auth_write_to_us">Write to us</string>
     <string name="feature_auth_write_to_us_hint">A question, a wish or a fault, by email.</string>

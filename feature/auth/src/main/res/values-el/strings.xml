@@ -48,6 +48,11 @@
     <string name="feature_auth_language">Γλώσσα</string>
     <string name="feature_auth_same_as_phone">Ίδια με του κινητού</string>
     <string name="feature_auth_look">Εμφάνιση</string>
+    <string name="feature_auth_cover_size">Μέγεθος εξωφύλλου</string>
+    <string name="feature_auth_cover_size_hint">Πόσα εξώφυλλα στέκονται σε μια σειρά στο ράφι.</string>
+    <string name="feature_auth_cover_small">Μικρό</string>
+    <string name="feature_auth_cover_medium">Μεσαίο</string>
+    <string name="feature_auth_cover_large">Μεγάλο</string>
     <string name="feature_auth_animations">Κινήσεις</string>
     <string name="feature_auth_animations_hint">Κλειστό, οι σελίδες και το σήμα φόρτωσης μένουν ακίνητα. Ισχύει από την επόμενη οθόνη που ανοίγεις.</string>
     <string name="feature_auth_appearance_hint">Η σκούρα είναι το ίδιο ράφι τη νύχτα, πάνω στο μελάνι του λογότυπου.</string>
@@ -88,6 +93,7 @@
         <item>Ο αριθμός έκδοσης στις Ρυθμίσεις, και αυτή η λίστα μετά από κάθε ενημέρωση</item>
         <item>Το εικονίδιο ζωντανεύει όσο ανοίγει η εφαρμογή, οι σελίδες γλιστρούν, και διακόπτης Κινήσεις στην Εμφάνιση</item>
         <item>Τα κουτάκια, οι διακόπτες και οι μετρητές κάνουν κλικ κάτω από το δάχτυλο, και ένα αντικείμενο που μπαίνει στο ράφι δίνει ένα σταθερό χτύπημα</item>
+        <item>Ταξινόμηση ραφιού κατά τίτλο, συγγραφέα ή έτος από την πάνω μπάρα· κάθε ράφι θυμάται τη σειρά και τα φίλτρα του· Μέγεθος εξωφύλλου στην Εμφάνιση</item>
     </string-array>
     <string name="feature_auth_write_to_us">Γράψε μας</string>
     <string name="feature_auth_write_to_us_hint">Μια ερώτηση, μια ευχή ή ένα πρόβλημα, με email.</string>
