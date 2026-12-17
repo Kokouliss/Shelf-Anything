@@ -51,7 +51,7 @@ Put the keys in `local.properties` at the root of the project (ignored by git), 
 
 ## Download
 
-Every merge to `main` builds the app and puts it on a release page. The newest build is always at <https://github.com/Kokouliss/Shelf-Anything/releases/latest/download/shelf-anything.apk>: open the link on the phone, install, and allow installs from the browser when Android asks. The same link updates the app in place. The build number on the release page is also the app's version, so a crash report in the Firebase console (Crashlytics) names the build it came from.
+Every pull request builds a test version of the app and puts it on the Releases page as a pre-release named `pr-<number>`, so a change can be tried on a phone before it merges; the pre-release goes when the pull request closes. Every merge to `main` builds the app and puts it on a release page. The newest build is always at <https://github.com/Kokouliss/Shelf-Anything/releases/latest/download/shelf-anything.apk>: open the link on the phone, install, and allow installs from the browser when Android asks. The same link updates the app in place. The build number on the release page is also the app's version, so a crash report in the Firebase console (Crashlytics) names the build it came from.
 
 ## Logs for testing
 
