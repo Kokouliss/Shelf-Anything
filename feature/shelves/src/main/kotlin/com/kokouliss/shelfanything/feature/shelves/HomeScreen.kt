@@ -1,6 +1,8 @@
 package com.kokouliss.shelfanything.feature.shelves
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -40,6 +43,7 @@ import com.kokouliss.shelfanything.core.ui.component.LoadingBox
 import com.kokouliss.shelfanything.core.ui.component.Plank
 import com.kokouliss.shelfanything.core.ui.component.label
 import com.kokouliss.shelfanything.core.ui.component.pageWidth
+import com.kokouliss.shelfanything.core.ui.component.pressScale
 import com.kokouliss.shelfanything.core.ui.theme.ShelfAnythingTheme
 
 @Composable
@@ -102,10 +106,12 @@ internal fun HomeScreen(
 /** The name of the shelf, how much is on it, and its newest covers standing on a plank. */
 @Composable
 private fun ShelfRow(shelf: Shelf, items: List<Item>, onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
     Column(
         Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.feature_shelves_open), onClick = onClick)
+            .pressScale(source)
+            .clickable(source, LocalIndication.current, role = Role.Button, onClickLabel = stringResource(R.string.feature_shelves_open), onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
