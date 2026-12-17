@@ -2,5 +2,9 @@
 <resources>
     <string name="app_name">Shelf Anything</string>
     <string name="setup_needed_title">Setup needed</string>
+    <string name="rating_title">Enjoying Shelf Anything?</string>
+    <string name="rating_text">A rating on Google Play helps other collectors find it.</string>
+    <string name="rating_rate">Rate it</string>
+    <string name="rating_later">Later</string>
     <string name="setup_needed_body">This build has no Firebase configuration. Add app/google-services.json and build again. The README has the steps.</string>
 </resources>

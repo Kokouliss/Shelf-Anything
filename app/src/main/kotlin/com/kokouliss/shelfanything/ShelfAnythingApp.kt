@@ -161,6 +161,8 @@ private fun SignedInNavigation() {
                 WhatsNew.markSeen(context)
             },
         )
+    } else {
+        RatingPrompt()
     }
 }
 
