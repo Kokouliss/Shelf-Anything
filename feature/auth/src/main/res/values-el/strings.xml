@@ -48,6 +48,8 @@
     <string name="feature_auth_language">Γλώσσα</string>
     <string name="feature_auth_same_as_phone">Ίδια με του κινητού</string>
     <string name="feature_auth_look">Εμφάνιση</string>
+    <string name="feature_auth_animations">Κινήσεις</string>
+    <string name="feature_auth_animations_hint">Κλειστό, οι σελίδες και το σήμα φόρτωσης μένουν ακίνητα. Ισχύει από την επόμενη οθόνη που ανοίγεις.</string>
     <string name="feature_auth_appearance_hint">Η σκούρα είναι το ίδιο ράφι τη νύχτα, πάνω στο μελάνι του λογότυπου.</string>
 
     <!-- Βοήθεια: κάθε ερώτηση με την απάντησή της. Οι απαντήσεις λένε τα κουμπιά με το όνομά τους, οπότε αλλάζουν μαζί. -->
@@ -83,6 +85,7 @@
         <item>Ρυθμίσεις: μία γραμμή για κάθε επιλογή, και Βοήθεια με δέκα σύντομες απαντήσεις</item>
         <item>Γράψε μας και Μοιράσου την εφαρμογή, στις Ρυθμίσεις</item>
         <item>Ο αριθμός έκδοσης στις Ρυθμίσεις, και αυτή η λίστα μετά από κάθε ενημέρωση</item>
+        <item>Το εικονίδιο ζωντανεύει όσο ανοίγει η εφαρμογή, οι σελίδες γλιστρούν, και διακόπτης Κινήσεις στην Εμφάνιση</item>
     </string-array>
     <string name="feature_auth_write_to_us">Γράψε μας</string>
     <string name="feature_auth_write_to_us_hint">Μια ερώτηση, μια ευχή ή ένα πρόβλημα, με email.</string>

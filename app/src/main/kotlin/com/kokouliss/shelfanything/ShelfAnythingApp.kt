@@ -1,5 +1,7 @@
 package com.kokouliss.shelfanything
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,7 +29,10 @@ import com.kokouliss.shelfanything.core.domain.repository.ShelfRepository
 import com.kokouliss.shelfanything.core.ui.component.AppIcons
 import com.kokouliss.shelfanything.core.ui.component.EmptyState
 import com.kokouliss.shelfanything.core.ui.component.LoadingBox
+import com.kokouliss.shelfanything.core.ui.theme.Motion
 import com.kokouliss.shelfanything.core.ui.theme.ShelfAnythingTheme
+import com.kokouliss.shelfanything.core.ui.theme.pageChange
+import com.kokouliss.shelfanything.core.ui.theme.rememberReducedMotion
 import com.kokouliss.shelfanything.feature.auth.HelpKey
 import com.kokouliss.shelfanything.feature.auth.LogsKey
 import com.kokouliss.shelfanything.feature.auth.SettingsKey
@@ -43,6 +48,7 @@ import com.kokouliss.shelfanything.feature.shelves.ShelfPickerRoute
 import com.kokouliss.shelfanything.feature.shelves.shelvesEntries
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -75,18 +81,37 @@ internal fun shelvesPicked(user: Flow<User?>, enabledShelves: Flow<Set<Shelf>?>)
         if (uid == null) flowOf(null) else enabledShelves.map<Set<Shelf>?, Boolean?> { it != null }.onStart { emit(null) }
     }
 
+/** The big states of the app, one screen each. */
+private enum class Screen { Loading, SignedOut, PickShelves, Main }
+
+/** [opened] on a fresh start of the app, not after a rotation. */
 @Composable
-internal fun ShelfAnythingApp(viewModel: AppViewModel = hiltViewModel()) {
+internal fun ShelfAnythingApp(opened: Boolean, viewModel: AppViewModel = hiltViewModel()) {
     val authState by viewModel.authState.collectAsStateWithLifecycle()
     val shelvesPicked by viewModel.shelvesPicked.collectAsStateWithLifecycle()
     LaunchedEffect(authState, shelvesPicked) { AppLog.i("App", "Auth $authState, shelves picked: $shelvesPicked") }
-    when (authState) {
-        AuthState.Loading -> Surface { LoadingBox() }
-        AuthState.SignedOut -> SignInRoute()
-        AuthState.SignedIn -> when (shelvesPicked) {
-            null -> Surface { LoadingBox() }
-            false -> ShelfPickerRoute()
-            true -> SignedInNavigation()
+    // Just opened, the app shows one whole loop of the loader, however fast it knows who is signed
+    // in: Firebase answers from its cache within a frame or two. The screen fades in over the loop's
+    // last part, where the pieces fade too. Not with animations off.
+    val still = rememberReducedMotion()
+    var opening by remember { mutableStateOf(opened && !still) }
+    if (opening) LaunchedEffect(Unit) {
+        delay((Motion.LOADER_LOOP - Motion.LONG).toLong())
+        opening = false
+    }
+    val screen = when {
+        opening || authState == AuthState.Loading -> Screen.Loading
+        authState == AuthState.SignedOut -> Screen.SignedOut
+        shelvesPicked == null -> Screen.Loading
+        shelvesPicked == false -> Screen.PickShelves
+        else -> Screen.Main
+    }
+    Crossfade(screen, animationSpec = tween(Motion.LONG), label = "screen") { current ->
+        when (current) {
+            Screen.Loading -> Surface { LoadingBox() }
+            Screen.SignedOut -> SignInRoute()
+            Screen.PickShelves -> ShelfPickerRoute()
+            Screen.Main -> SignedInNavigation()
         }
     }
 }
@@ -98,9 +123,14 @@ private fun SignedInNavigation() {
     val current = backStack.lastOrNull()
     LaunchedEffect(current) { AppLog.i("Nav", "Screen $current") }
 
+    // Deeper comes in from the right, back from the left, also under a back swipe.
+    val slide = !rememberReducedMotion()
     NavDisplay(
         backStack = backStack,
         onBack = goBack,
+        transitionSpec = { pageChange(forward = true, slide) },
+        popTransitionSpec = { pageChange(forward = false, slide) },
+        predictivePopTransitionSpec = { pageChange(forward = false, slide) },
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),

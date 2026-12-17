@@ -48,6 +48,8 @@
     <string name="feature_auth_language">Language</string>
     <string name="feature_auth_same_as_phone">Same as phone</string>
     <string name="feature_auth_look">Look</string>
+    <string name="feature_auth_animations">Animations</string>
+    <string name="feature_auth_animations_hint">Off, pages and the loader hold still. Takes effect on the next screen you open.</string>
     <string name="feature_auth_appearance_hint">Dark is the same shelf at night, on the ink of the logo.</string>
 
     <!-- Help: each question with its answer. The answers name the app's own buttons, so change both together. -->
@@ -83,6 +85,7 @@
         <item>Settings: one row per choice, and Help with ten short answers</item>
         <item>Write to us and Share the app, in Settings</item>
         <item>The build number in Settings, and this list after each update</item>
+        <item>The app icon comes alive while the app starts, pages slide, and an Animations switch under Look</item>
     </string-array>
     <string name="feature_auth_write_to_us">Write to us</string>
     <string name="feature_auth_write_to_us_hint">A question, a wish or a fault, by email.</string>

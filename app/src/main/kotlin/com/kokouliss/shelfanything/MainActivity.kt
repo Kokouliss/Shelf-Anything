@@ -21,7 +21,8 @@ class MainActivity : AppCompatActivity() {
         AppLog.i("App", "Activity created, Firebase configured: $isConfigured")
         setContent {
             ShelfAnythingTheme {
-                if (isConfigured) ShelfAnythingApp() else SetupNeededScreen()
+                // Null state: a fresh start, not a rotation. The loader then plays one whole loop.
+                if (isConfigured) ShelfAnythingApp(opened = savedInstanceState == null) else SetupNeededScreen()
             }
         }
     }

@@ -1,8 +1,11 @@
 package com.kokouliss.shelfanything.core.ui.component
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -21,7 +24,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -29,10 +31,12 @@ import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.MenuItemColors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
@@ -48,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.kokouliss.shelfanything.core.ui.R
+import com.kokouliss.shelfanything.core.ui.theme.Motion
 
 @Composable
 fun LoadingBox(modifier: Modifier = Modifier) {
@@ -59,7 +64,7 @@ fun LoadingBox(modifier: Modifier = Modifier) {
         },
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator()
+        AppLoader(Modifier.size(72.dp))
     }
 }
 
@@ -119,9 +124,23 @@ fun AppLogo(modifier: Modifier = Modifier) {
     Image(
         painter = painterResource(R.drawable.core_ui_logo_shelf),
         contentDescription = null,
-        // The ink of the AnyKind logos and the corners of their icon tile, 24 of 100.
-        modifier = modifier.background(Color(0xFF171A21), RoundedCornerShape(percent = 24)),
+        modifier = modifier.background(LogoTile, LogoTileShape),
     )
+}
+
+// The ink of the AnyKind logos and the corners of their icon tile, 24 of 100.
+internal val LogoTile = Color(0xFF171A21)
+internal val LogoTileShape = RoundedCornerShape(percent = 24)
+
+/** Gives a little under the finger. [source] is the one the click listens to. */
+@Composable
+fun Modifier.pressScale(source: InteractionSource): Modifier {
+    val pressed by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) Motion.PRESS_SCALE else 1f, Motion.momentum(), label = "press")
+    return graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
 }
 
 /** The logo of AnyKind, the collection this app belongs to. Its letters take the colour of the text around it. */

@@ -1,6 +1,8 @@
 package com.kokouliss.shelfanything.feature.shelves
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -24,6 +26,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -53,6 +56,7 @@ import com.kokouliss.shelfanything.core.ui.component.Plank
 import com.kokouliss.shelfanything.core.ui.component.doneLabel
 import com.kokouliss.shelfanything.core.ui.component.label
 import com.kokouliss.shelfanything.core.ui.component.pageWidth
+import com.kokouliss.shelfanything.core.ui.component.pressScale
 import com.kokouliss.shelfanything.core.ui.theme.ShelfAnythingTheme
 
 /** The flag filter above a shelf. */
@@ -169,10 +173,14 @@ private fun CoverRow(row: List<Item>, columns: Int, onOpenItem: (String) -> Unit
     Column {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
             row.forEach { item ->
+                val source = remember { MutableInteractionSource() }
                 Cover(
                     item.coverUrl,
                     item.title,
-                    Modifier.weight(1f).clickable(role = Role.Button, onClick = { onOpenItem(item.id) }),
+                    Modifier
+                        .weight(1f)
+                        .pressScale(source)
+                        .clickable(source, LocalIndication.current, role = Role.Button, onClick = { onOpenItem(item.id) }),
                     contentDescription = item.title,
                 )
             }

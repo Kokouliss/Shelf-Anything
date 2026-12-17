@@ -54,10 +54,13 @@ import com.kokouliss.shelfanything.core.ui.component.BackButton
 import com.kokouliss.shelfanything.core.ui.component.ChoiceRow
 import com.kokouliss.shelfanything.core.ui.component.ConfirmDialog
 import com.kokouliss.shelfanything.core.ui.component.SettingRow
+import com.kokouliss.shelfanything.core.ui.component.SwitchRow
 import com.kokouliss.shelfanything.core.ui.component.ShelfChecklist
 import com.kokouliss.shelfanything.core.ui.component.TextInputDialog
 import com.kokouliss.shelfanything.core.ui.component.label
 import com.kokouliss.shelfanything.core.ui.component.pageWidth
+import com.kokouliss.shelfanything.core.ui.settings.animationsOff
+import com.kokouliss.shelfanything.core.ui.settings.saveAnimationsOff
 import com.kokouliss.shelfanything.core.ui.theme.ShelfAnythingTheme
 import java.io.File
 import kotlinx.coroutines.launch
@@ -91,6 +94,7 @@ internal fun SettingsRoute(onBack: () -> Unit, onOpenLogs: () -> Unit, onOpenHel
     // Kept here as well: a choice that looks the same as before, such as Light on a light phone,
     // does not restart the activity.
     var nightMode by remember { mutableIntStateOf(AppCompatDelegate.getDefaultNightMode()) }
+    var animationsOff by remember { mutableStateOf(animationsOff(context)) }
     val shelfNames = Shelf.entries.associateWith { stringResource(it.label()) }
     val exportTitle = stringResource(R.string.feature_auth_export_csv)
     val shareTitle = stringResource(R.string.feature_auth_share_library)
@@ -106,6 +110,11 @@ internal fun SettingsRoute(onBack: () -> Unit, onOpenLogs: () -> Unit, onOpenHel
         onNightModeChange = { mode ->
             nightMode = mode
             saveNightMode(context, mode)
+        },
+        animationsOff = animationsOff,
+        onAnimationsOffChange = { off ->
+            animationsOff = off
+            saveAnimationsOff(context, off)
         },
         onExport = { scope.launch { shareCsv(context, viewModel.exportCsv(), exportTitle) } },
         onShare = { scope.launch { shareText(context, viewModel.shareText { shelfNames.getValue(it) }, shareTitle) } },
@@ -160,6 +169,8 @@ internal fun SettingsScreen(
     onToggleShelf: (Shelf) -> Unit,
     onLanguageChange: (String) -> Unit,
     onNightModeChange: (Int) -> Unit,
+    animationsOff: Boolean,
+    onAnimationsOffChange: (Boolean) -> Unit,
     onExport: () -> Unit,
     onShare: () -> Unit,
     onSignOut: () -> Unit,
@@ -230,6 +241,12 @@ internal fun SettingsScreen(
                 options = listOf(SYSTEM_LANGUAGE to stringResource(R.string.feature_auth_same_as_phone)) + Languages,
                 selected = languageTag,
                 onSelect = onLanguageChange,
+            )
+            SwitchRow(
+                title = stringResource(R.string.feature_auth_animations),
+                checked = !animationsOff,
+                onCheckedChange = { onAnimationsOffChange(!it) },
+                hint = stringResource(R.string.feature_auth_animations_hint),
             )
             HorizontalDivider(Modifier.padding(top = 8.dp))
 
@@ -406,6 +423,8 @@ private fun SettingsScreenPreview() {
             onToggleShelf = {},
             onLanguageChange = {},
             onNightModeChange = {},
+            animationsOff = false,
+            onAnimationsOffChange = {},
             onExport = {},
             onShare = {},
             onSignOut = {},
