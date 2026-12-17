@@ -13,11 +13,20 @@ internal object MusicBrainz {
         else -> "CD"
     }
 
-    fun searchUrl(query: String, shelf: Shelf): String {
-        // Lucene: the words anywhere in the release, and only releases in this shelf's format.
-        val lucene = "${query.replace("\"", "")} AND format:${format(shelf)}"
+    /**
+     * Releases whose title or artist has every word, in this shelf's format. With [fuzzy], each
+     * word of four letters or more may be off by a letter or two: the second try after the exact
+     * words found nothing, so that "gorilaz" still finds Gorillaz.
+     */
+    fun searchUrl(query: String, shelf: Shelf, fuzzy: Boolean = false): String {
+        val words = query.split(Regex("\\s+")).filter { it.isNotBlank() }
+            .joinToString(" AND ") { word -> word.lowercase().lucene() + if (fuzzy && word.length > 3) "~" else "" }
+        val lucene = "(release:($words) OR artist:($words)) AND format:${format(shelf)}"
         return "https://musicbrainz.org/ws/2/release/?query=${lucene.encode()}&fmt=json&limit=20"
     }
+
+    /** Lucene reads these as operators; in a name like AC/DC or Don't they are letters. */
+    private fun String.lucene(): String = replace(Regex("""([+\-&|!(){}\[\]^"~*?:\\/])"""), """\\$1""")
 
     fun barcodeUrl(barcode: String): String =
         "https://musicbrainz.org/ws/2/release/?query=${"barcode:$barcode".encode()}&fmt=json&limit=10"

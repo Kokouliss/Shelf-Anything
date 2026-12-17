@@ -9,6 +9,7 @@ import com.kokouliss.shelfanything.core.domain.repository.MetadataRepository
 import com.kokouliss.shelfanything.core.domain.repository.SearchResult
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.delay
 
 /** Routes each shelf to its site. The keys come from the build (see core/data/build.gradle.kts). */
 @Singleton
@@ -29,7 +30,7 @@ internal class SiteMetadataRepository @Inject constructor(
             Shelf.MOVIES -> withKey(tmdbKey) { fetch(Tmdb.searchUrl(q, it)) { body -> Tmdb.parse(body) } }
             Shelf.SERIES -> fetch(Tvmaze.searchUrl(q)) { Tvmaze.parse(it) }
             Shelf.ANIME -> fetch(Jikan.searchUrl(q)) { Jikan.parse(it) }
-            Shelf.CDS, Shelf.VINYL, Shelf.CASSETTES -> fetch(MusicBrainz.searchUrl(q, shelf)) { MusicBrainz.parse(it, shelf) }
+            Shelf.CDS, Shelf.VINYL, Shelf.CASSETTES -> searchMusic(q, shelf)
             Shelf.VIDEO_GAMES -> withKey(rawgKey) { fetch(Rawg.searchUrl(q, it)) { body -> Rawg.parse(body) } }
             Shelf.BOARD_GAMES -> withKey(bggToken) { searchBgg(q, it) }
         }
@@ -68,6 +69,15 @@ internal class SiteMetadataRepository @Inject constructor(
         is SearchResult.Found -> "${drafts.size} found"
         SearchResult.NeedsKey -> "needs a key"
         SearchResult.Failed -> "failed"
+    }
+
+    /** The exact words first; when they find nothing, once more with each word allowed a typo. */
+    private suspend fun searchMusic(query: String, shelf: Shelf): SearchResult {
+        val exact = fetch(MusicBrainz.searchUrl(query, shelf)) { MusicBrainz.parse(it, shelf) }
+        if (exact !is SearchResult.Found || exact.drafts.isNotEmpty()) return exact
+        // MusicBrainz allows one request a second.
+        delay(1_000)
+        return fetch(MusicBrainz.searchUrl(query, shelf, fuzzy = true)) { MusicBrainz.parse(it, shelf) }
     }
 
     private suspend fun searchBgg(query: String, token: String): SearchResult {

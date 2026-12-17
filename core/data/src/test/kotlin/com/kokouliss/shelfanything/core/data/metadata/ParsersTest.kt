@@ -1,6 +1,7 @@
 package com.kokouliss.shelfanything.core.data.metadata
 
 import com.kokouliss.shelfanything.core.domain.model.Shelf
+import java.net.URLDecoder
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -53,6 +54,20 @@ class ParsersTest {
         assertEquals("https://coverartarchive.org/release/abc-123/front-250", album.coverUrl)
         assertEquals("5099969943515", album.barcode)
         assertEquals("Apple Records", album.details["Labels"])
+    }
+
+    @Test
+    fun musicBrainzSearchLooksAtTitleAndArtistAndEscapesLucene() {
+        val url = URLDecoder.decode(MusicBrainz.searchUrl("AC/DC Live", Shelf.CDS), "UTF-8")
+        assertTrue(url.contains("(release:(ac\\/dc AND live) OR artist:(ac\\/dc AND live)) AND format:CD"), url)
+    }
+
+    @Test
+    fun musicBrainzFuzzySearchLetsWordsOfFourLettersBeOff() {
+        val url = URLDecoder.decode(MusicBrainz.searchUrl("linkin paek", Shelf.CDS, fuzzy = true), "UTF-8")
+        assertTrue(url.contains("release:(linkin~ AND paek~)"), url)
+        val short = URLDecoder.decode(MusicBrainz.searchUrl("the cure", Shelf.CDS, fuzzy = true), "UTF-8")
+        assertTrue(short.contains("release:(the AND cure~)"), short)
     }
 
     @Test
