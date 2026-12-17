@@ -6,6 +6,7 @@
     <string name="core_ui_save">Αποθήκευση</string>
     <string name="core_ui_delete">Διαγραφή</string>
     <string name="core_ui_edit">Επεξεργασία</string>
+    <string name="core_ui_undo">Αναίρεση</string>
     <string name="core_ui_loading">Φόρτωση</string>
     <string name="core_ui_at_limit">Όριο χαρακτήρων: %1$d</string>
     <string name="core_ui_error_generic">Κάτι πήγε στραβά. Έλεγξε τη σύνδεση και δοκίμασε ξανά.</string>

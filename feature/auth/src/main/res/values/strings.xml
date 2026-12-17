@@ -82,6 +82,7 @@
     <string name="feature_auth_build_hint">Tap for what is new.</string>
     <string name="feature_auth_whats_new">What\'s new</string>
     <string-array name="feature_auth_whats_new_items">
+        <item>Undo after removing an item or a comment, instead of a question first</item>
         <item>Settings: one row per choice, and Help with ten short answers</item>
         <item>Write to us and Share the app, in Settings</item>
         <item>The build number in Settings, and this list after each update</item>

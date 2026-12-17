@@ -21,9 +21,15 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,13 +77,28 @@ internal fun ShelfRoute(
     viewModel: ShelvesViewModel = hiltViewModel(),
 ) {
     val items by viewModel.items.collectAsStateWithLifecycle()
-    ShelfScreen(shelf, items?.filter { it.shelf == shelf }, onBack, onAddItem, onOpenItem)
+    val removed by viewModel.removed.collectAsStateWithLifecycle()
+    ShelfScreen(
+        shelf = shelf,
+        items = items?.filter { it.shelf == shelf },
+        removed = removed,
+        onUndoRemoval = viewModel::undoRemoval,
+        onRemovalShown = viewModel::removalShown,
+        onBack = onBack,
+        onAddItem = onAddItem,
+        onOpenItem = onOpenItem,
+    )
 }
 
 @Composable
 internal fun ShelfScreen(
     shelf: Shelf,
     items: List<Item>?,
+    /** The item that just left a shelf from its page, offered an Undo here. */
+    removed: Item?,
+    onUndoRemoval: (Item) -> Unit,
+    /** The Undo was offered and not taken, or the shelf was left. */
+    onRemovalShown: () -> Unit,
     onBack: () -> Unit,
     onAddItem: () -> Unit,
     onOpenItem: (String) -> Unit,
@@ -86,8 +107,19 @@ internal fun ShelfScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var flag by rememberSaveable { mutableStateOf(Flag.ALL) }
     var edition by rememberSaveable { mutableStateOf<Edition?>(null) }
+    val snackbarHost = remember { SnackbarHostState() }
+    val undo = stringResource(CoreR.string.core_ui_undo)
+    val left = removed?.let { stringResource(R.string.feature_shelves_removed, it.title) }
+    LaunchedEffect(removed) {
+        if (removed == null || left == null) return@LaunchedEffect
+        val result = snackbarHost.showSnackbar(left, actionLabel = undo, duration = SnackbarDuration.Short)
+        if (result == SnackbarResult.ActionPerformed) onUndoRemoval(removed) else onRemovalShown()
+    }
+    // Leaving the shelf ends the offer, so it does not pop up on another shelf later.
+    DisposableEffect(Unit) { onDispose(onRemovalShown) }
     Scaffold(
         modifier = Modifier.semantics { paneTitle = name },
+        snackbarHost = { SnackbarHost(snackbarHost) },
         topBar = { TopAppBar(title = { Text(name) }, navigationIcon = { BackButton(onBack) }) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
@@ -224,6 +256,9 @@ private fun ShelfScreenPreview() {
                 Item(id = "1", shelf = Shelf.BOOKS, title = "Dune", creator = "Frank Herbert", year = 1965, own = true, done = true),
                 Item(id = "2", shelf = Shelf.BOOKS, title = "The Left Hand of Darkness", creator = "Ursula K. Le Guin", want = true),
             ),
+            removed = null,
+            onUndoRemoval = {},
+            onRemovalShown = {},
             onBack = {},
             onAddItem = {},
             onOpenItem = {},

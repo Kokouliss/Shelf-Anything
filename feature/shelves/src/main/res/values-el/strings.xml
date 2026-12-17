@@ -55,5 +55,6 @@
     <string name="feature_shelves_share">Κοινοποίηση</string>
     <string name="feature_shelves_more_actions">Περισσότερα</string>
     <string name="feature_shelves_delete_item">Αφαίρεση από το ράφι</string>
-    <string name="feature_shelves_delete_confirm">Το «%1$s» φεύγει από το ράφι σου, μαζί με τις σημειώσεις και τα σχόλιά του.</string>
+    <string name="feature_shelves_removed">Το «%1$s» έφυγε από το ράφι</string>
+    <string name="feature_shelves_comment_deleted">Το σχόλιο διαγράφηκε</string>
 </resources>

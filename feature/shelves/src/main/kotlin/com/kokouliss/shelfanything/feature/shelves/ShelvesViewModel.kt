@@ -10,6 +10,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -17,8 +18,9 @@ import kotlinx.coroutines.launch
 /** The whole collection and the shelves that are switched on: the home, shelf and first-launch screens share it. */
 @HiltViewModel
 internal class ShelvesViewModel @Inject constructor(
-    itemRepository: ItemRepository,
+    private val itemRepository: ItemRepository,
     private val shelfRepository: ShelfRepository,
+    private val lastRemoval: LastRemoval,
 ) : ViewModel() {
 
     /** Null until the first answer from the store arrives. */
@@ -30,5 +32,19 @@ internal class ShelvesViewModel @Inject constructor(
 
     fun setEnabledShelves(shelves: Set<Shelf>) {
         viewModelScope.launch { shelfRepository.setEnabledShelves(shelves) }
+    }
+
+    /** The item that just left a shelf, while its Undo is on offer. */
+    val removed: StateFlow<Item?> = lastRemoval.item.asStateFlow()
+
+    /** Puts [item] back on its shelf as it was, comments and all. */
+    fun undoRemoval(item: Item) {
+        lastRemoval.item.value = null
+        viewModelScope.launch { itemRepository.update(item) }
+    }
+
+    /** The Undo was offered and not taken, or the shelf was left. */
+    fun removalShown() {
+        lastRemoval.item.value = null
     }
 }
