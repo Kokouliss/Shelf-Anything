@@ -16,6 +16,8 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.kokouliss.shelfanything.core.data.log.AppLog
+import com.kokouliss.shelfanything.core.domain.model.Shelf
+import com.kokouliss.shelfanything.core.domain.model.User
 import com.kokouliss.shelfanything.core.domain.repository.AuthRepository
 import com.kokouliss.shelfanything.core.domain.repository.ShelfRepository
 import com.kokouliss.shelfanything.core.ui.component.AppIcons
@@ -34,9 +36,14 @@ import com.kokouliss.shelfanything.feature.shelves.ShelfPickerRoute
 import com.kokouliss.shelfanything.feature.shelves.shelvesEntries
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 
 internal enum class AuthState { Loading, SignedOut, SignedIn }
@@ -47,10 +54,19 @@ internal class AppViewModel @Inject constructor(authRepository: AuthRepository, 
         .map { user -> if (user == null) AuthState.SignedOut else AuthState.SignedIn }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AuthState.Loading)
 
-    /** Null until the store answered; false on the first launch, before any shelf was picked. */
-    val shelvesPicked: StateFlow<Boolean?> = shelves.enabledShelves.map { it != null }
+    val shelvesPicked: StateFlow<Boolean?> = shelvesPicked(authRepository.currentUser, shelves.enabledShelves)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
+
+/**
+ * Null until the store answered for the signed-in person; false on the first launch, before any
+ * shelf was picked. Signed out it is null as well: the store says "none" then, and keeping that
+ * answer showed the shelf picker for a moment after every sign-in.
+ */
+internal fun shelvesPicked(user: Flow<User?>, enabledShelves: Flow<Set<Shelf>?>): Flow<Boolean?> =
+    user.map { it?.id }.distinctUntilChanged().flatMapLatest { uid ->
+        if (uid == null) flowOf(null) else enabledShelves.map<Set<Shelf>?, Boolean?> { it != null }.onStart { emit(null) }
+    }
 
 @Composable
 internal fun ShelfAnythingApp(viewModel: AppViewModel = hiltViewModel()) {
