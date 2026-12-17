@@ -22,6 +22,7 @@ internal data class ItemState(val item: Item?, val loaded: Boolean)
 internal class ItemViewModel @AssistedInject constructor(
     @Assisted private val id: String,
     private val items: ItemRepository,
+    private val lastRemoval: LastRemoval,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -36,7 +37,9 @@ internal class ItemViewModel @AssistedInject constructor(
         viewModelScope.launch { items.update(item) }
     }
 
-    fun delete() {
+    /** Takes [item] off its shelf at once; the shelf offers Undo, which puts it back as it was. */
+    fun delete(item: Item) {
+        lastRemoval.item.value = item
         viewModelScope.launch { items.delete(id) }
     }
 
@@ -44,4 +47,11 @@ internal class ItemViewModel @AssistedInject constructor(
         update(item.copy(comments = item.comments + Comment(text.trim(), System.currentTimeMillis())))
 
     fun deleteComment(item: Item, comment: Comment) = update(item.copy(comments = item.comments - comment))
+
+    /** Undo of [deleteComment]: [comment] goes back where it was, [index] from the top. */
+    fun restoreComment(comment: Comment, index: Int) {
+        val item = state.value.item ?: return
+        if (comment in item.comments) return
+        update(item.copy(comments = item.comments.toMutableList().apply { add(index.coerceIn(0, size), comment) }))
+    }
 }

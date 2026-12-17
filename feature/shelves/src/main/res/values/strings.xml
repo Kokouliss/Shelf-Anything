@@ -55,5 +55,7 @@
     <string name="feature_shelves_share">Share</string>
     <string name="feature_shelves_more_actions">More</string>
     <string name="feature_shelves_delete_item">Remove from shelf</string>
-    <string name="feature_shelves_delete_confirm">%1$s leaves your shelf, with its notes and comments.</string>
+    <!-- The Undo snackbars. The removal happens at once; Undo puts the thing back as it was. -->
+    <string name="feature_shelves_removed">“%1$s” left the shelf</string>
+    <string name="feature_shelves_comment_deleted">Comment deleted</string>
 </resources>

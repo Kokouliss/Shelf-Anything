@@ -20,6 +20,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -27,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -56,7 +61,6 @@ import com.kokouliss.shelfanything.core.ui.R as CoreR
 import com.kokouliss.shelfanything.core.ui.component.AppIcon
 import com.kokouliss.shelfanything.core.ui.component.AppIcons
 import com.kokouliss.shelfanything.core.ui.component.BackButton
-import com.kokouliss.shelfanything.core.ui.component.ConfirmDialog
 import com.kokouliss.shelfanything.core.ui.component.Cover
 import com.kokouliss.shelfanything.core.ui.component.LoadingBox
 import com.kokouliss.shelfanything.core.ui.component.TextInputDialog
@@ -88,11 +92,12 @@ internal fun ItemRoute(viewModel: ItemViewModel, onBack: () -> Unit) {
                 onChange = viewModel::update,
                 onShare = { shareItem(context, item, shelfName, flags, shareTitle) },
                 onDelete = {
-                    viewModel.delete()
+                    viewModel.delete(item)
                     onBack()
                 },
                 onAddComment = { viewModel.addComment(item, it) },
                 onDeleteComment = { viewModel.deleteComment(item, it) },
+                onRestoreComment = viewModel::restoreComment,
                 onBack = onBack,
             )
         }
@@ -118,15 +123,28 @@ internal fun ItemScreen(
     onDelete: () -> Unit,
     onAddComment: (String) -> Unit,
     onDeleteComment: (Comment) -> Unit,
+    /** Undo of [onDeleteComment]: the comment and where it stood. */
+    onRestoreComment: (Comment, Int) -> Unit,
     onBack: () -> Unit,
 ) {
     var menuOpen by rememberSaveable { mutableStateOf(false) }
-    var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var editingWatchedOn by rememberSaveable { mutableStateOf(false) }
     var editingNotes by rememberSaveable { mutableStateOf(false) }
     var addingComment by rememberSaveable { mutableStateOf(false) }
+    // A deleted comment goes at once and comes back with Undo. The Undo lasts as long as its snackbar.
+    val snackbarHost = remember { SnackbarHostState() }
+    var removedComment by remember { mutableStateOf<Pair<Comment, Int>?>(null) }
+    val commentDeleted = stringResource(R.string.feature_shelves_comment_deleted)
+    val undo = stringResource(CoreR.string.core_ui_undo)
+    LaunchedEffect(removedComment) {
+        val (comment, index) = removedComment ?: return@LaunchedEffect
+        val result = snackbarHost.showSnackbar(commentDeleted, actionLabel = undo, duration = SnackbarDuration.Short)
+        if (result == SnackbarResult.ActionPerformed) onRestoreComment(comment, index)
+        removedComment = null
+    }
     Scaffold(
         modifier = Modifier.semantics { paneTitle = item.title },
+        snackbarHost = { SnackbarHost(snackbarHost) },
         topBar = {
             TopAppBar(
                 title = {},
@@ -141,7 +159,7 @@ internal fun ItemScreen(
                             colors = destructiveMenuItemColors(),
                             onClick = {
                                 menuOpen = false
-                                confirmDelete = true
+                                onDelete()
                             },
                         )
                     }
@@ -248,7 +266,7 @@ internal fun ItemScreen(
             Section(stringResource(R.string.feature_shelves_comments)) {
                 val context = LocalContext.current
                 val dateFormat = DateFormat.getMediumDateFormat(context)
-                item.comments.forEach { comment ->
+                item.comments.forEachIndexed { index, comment ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(comment.text, style = MaterialTheme.typography.bodyMedium)
@@ -258,7 +276,12 @@ internal fun ItemScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        IconButton(onClick = { onDeleteComment(comment) }) {
+                        IconButton(
+                            onClick = {
+                                removedComment = comment to index
+                                onDeleteComment(comment)
+                            },
+                        ) {
                             AppIcon(AppIcons.Delete, stringResource(R.string.feature_shelves_delete_comment))
                         }
                     }
@@ -312,18 +335,6 @@ internal fun ItemScreen(
             onDismiss = { addingComment = false },
             maxLength = MAX_NOTE,
             singleLine = false,
-        )
-    }
-    if (confirmDelete) {
-        ConfirmDialog(
-            title = stringResource(R.string.feature_shelves_delete_item),
-            text = stringResource(R.string.feature_shelves_delete_confirm, item.title),
-            confirmLabel = stringResource(CoreR.string.core_ui_delete),
-            onConfirm = {
-                confirmDelete = false
-                onDelete()
-            },
-            onDismiss = { confirmDelete = false },
         )
     }
 }
@@ -416,6 +427,7 @@ private fun ItemScreenPreview() {
             onDelete = {},
             onAddComment = {},
             onDeleteComment = {},
+            onRestoreComment = { _, _ -> },
             onBack = {},
         )
     }
