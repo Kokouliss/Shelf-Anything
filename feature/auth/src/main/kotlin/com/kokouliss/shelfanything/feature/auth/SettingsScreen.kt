@@ -59,7 +59,10 @@ import com.kokouliss.shelfanything.core.ui.component.ShelfChecklist
 import com.kokouliss.shelfanything.core.ui.component.TextInputDialog
 import com.kokouliss.shelfanything.core.ui.component.label
 import com.kokouliss.shelfanything.core.ui.component.pageWidth
+import com.kokouliss.shelfanything.core.ui.settings.CoverSize
 import com.kokouliss.shelfanything.core.ui.settings.animationsOff
+import com.kokouliss.shelfanything.core.ui.settings.coverSize
+import com.kokouliss.shelfanything.core.ui.settings.saveCoverSize
 import com.kokouliss.shelfanything.core.ui.settings.saveAnimationsOff
 import com.kokouliss.shelfanything.core.ui.theme.ShelfAnythingTheme
 import java.io.File
@@ -81,6 +84,12 @@ private val NightModes = listOf(
     AppCompatDelegate.MODE_NIGHT_YES to R.string.feature_auth_appearance_dark,
 )
 
+private fun CoverSize.label(): Int = when (this) {
+    CoverSize.SMALL -> R.string.feature_auth_cover_small
+    CoverSize.MEDIUM -> R.string.feature_auth_cover_medium
+    CoverSize.LARGE -> R.string.feature_auth_cover_large
+}
+
 @Composable
 internal fun SettingsRoute(onBack: () -> Unit, onOpenLogs: () -> Unit, onOpenHelp: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val user by viewModel.user.collectAsStateWithLifecycle()
@@ -95,6 +104,7 @@ internal fun SettingsRoute(onBack: () -> Unit, onOpenLogs: () -> Unit, onOpenHel
     // does not restart the activity.
     var nightMode by remember { mutableIntStateOf(AppCompatDelegate.getDefaultNightMode()) }
     var animationsOff by remember { mutableStateOf(animationsOff(context)) }
+    var coverSize by remember { mutableStateOf(coverSize(context)) }
     val shelfNames = Shelf.entries.associateWith { stringResource(it.label()) }
     val exportTitle = stringResource(R.string.feature_auth_export_csv)
     val shareTitle = stringResource(R.string.feature_auth_share_library)
@@ -115,6 +125,11 @@ internal fun SettingsRoute(onBack: () -> Unit, onOpenLogs: () -> Unit, onOpenHel
         onAnimationsOffChange = { off ->
             animationsOff = off
             saveAnimationsOff(context, off)
+        },
+        coverSize = coverSize,
+        onCoverSizeChange = { size ->
+            coverSize = size
+            saveCoverSize(context, size)
         },
         onExport = { scope.launch { shareCsv(context, viewModel.exportCsv(), exportTitle) } },
         onShare = { scope.launch { shareText(context, viewModel.shareText { shelfNames.getValue(it) }, shareTitle) } },
@@ -171,6 +186,8 @@ internal fun SettingsScreen(
     onNightModeChange: (Int) -> Unit,
     animationsOff: Boolean,
     onAnimationsOffChange: (Boolean) -> Unit,
+    coverSize: CoverSize,
+    onCoverSizeChange: (CoverSize) -> Unit,
     onExport: () -> Unit,
     onShare: () -> Unit,
     onSignOut: () -> Unit,
@@ -241,6 +258,13 @@ internal fun SettingsScreen(
                 options = listOf(SYSTEM_LANGUAGE to stringResource(R.string.feature_auth_same_as_phone)) + Languages,
                 selected = languageTag,
                 onSelect = onLanguageChange,
+            )
+            ChoiceRow(
+                title = stringResource(R.string.feature_auth_cover_size),
+                options = CoverSize.entries.map { it to stringResource(it.label()) },
+                selected = coverSize,
+                onSelect = onCoverSizeChange,
+                hint = stringResource(R.string.feature_auth_cover_size_hint),
             )
             SwitchRow(
                 title = stringResource(R.string.feature_auth_animations),
@@ -425,6 +449,8 @@ private fun SettingsScreenPreview() {
             onNightModeChange = {},
             animationsOff = false,
             onAnimationsOffChange = {},
+            coverSize = CoverSize.MEDIUM,
+            onCoverSizeChange = {},
             onExport = {},
             onShare = {},
             onSignOut = {},

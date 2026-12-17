@@ -58,4 +58,9 @@
     <!-- The Undo snackbars. The removal happens at once; Undo puts the thing back as it was. -->
     <string name="feature_shelves_removed">“%1$s” left the shelf</string>
     <string name="feature_shelves_comment_deleted">Comment deleted</string>
+    <string name="feature_shelves_sort">Sort</string>
+    <string name="feature_shelves_sort_added">Newest first</string>
+    <string name="feature_shelves_sort_title">Title</string>
+    <string name="feature_shelves_sort_creator">Author or artist</string>
+    <string name="feature_shelves_sort_year">Year</string>
 </resources>

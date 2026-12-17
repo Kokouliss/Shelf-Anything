@@ -31,6 +31,7 @@ object AppIcons {
     val Search = R.drawable.core_ui_ic_search
     val Settings = R.drawable.core_ui_ic_settings
     val Share = R.drawable.core_ui_ic_share
+    val Sort = R.drawable.core_ui_ic_sort
 }
 
 /** Pass null as [contentDescription] only when the icon sits next to text that says the same. */
