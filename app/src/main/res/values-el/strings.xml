@@ -2,5 +2,9 @@
 <resources>
     <string name="app_name">Shelf Anything</string>
     <string name="setup_needed_title">Χρειάζεται ρύθμιση</string>
+    <string name="rating_title">Σου αρέσει το Shelf Anything;</string>
+    <string name="rating_text">Μια βαθμολογία στο Google Play βοηθά άλλους συλλέκτες να το βρουν.</string>
+    <string name="rating_rate">Βαθμολόγησέ το</string>
+    <string name="rating_later">Αργότερα</string>
     <string name="setup_needed_body">Αυτή η έκδοση δεν έχει ρυθμίσεις Firebase. Πρόσθεσε το app/google-services.json και ξαναφτιάξε την. Τα βήματα είναι στο README.</string>
 </resources>
