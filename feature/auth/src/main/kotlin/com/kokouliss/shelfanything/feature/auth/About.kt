@@ -30,6 +30,9 @@ private const val SUPPORT_EMAIL = "info@anykind-apps.com"
 /** The newest build, always: the Release APK workflow keeps this link pointing at it. */
 private const val DOWNLOAD_URL = "https://github.com/Kokouliss/Shelf-Anything/releases/latest/download/shelf-anything.apk"
 
+/** What the app keeps and how an account is deleted, in English and, after the anchor, in Greek. */
+private const val PRIVACY_URL = "https://anykind-apps.com/shelf-anything-privacy/"
+
 /**
  * The build number of the installed app: the number of the GitHub run that built it, "Build N" on
  * the Releases page. 1 for a build made on a computer.
@@ -85,6 +88,12 @@ internal fun openUri(context: Context, uri: String) {
         AppLog.w("Settings", "No app opens $uri")
         Toast.makeText(context, context.getString(R.string.feature_auth_no_app), Toast.LENGTH_SHORT).show()
     }
+}
+
+/** The privacy policy in the browser, at its Greek half when the app shows Greek. */
+internal fun openPrivacy(context: Context) {
+    val greek = context.resources.configuration.locales[0]?.language == "el"
+    openUri(context, if (greek) "$PRIVACY_URL#el" else PRIVACY_URL)
 }
 
 /** A new email to the maker, with the build and the phone already in it, so a report says which build it is about. */
