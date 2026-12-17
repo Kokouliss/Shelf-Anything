@@ -11,6 +11,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -21,7 +22,13 @@ internal class ShelvesViewModel @Inject constructor(
     private val itemRepository: ItemRepository,
     private val shelfRepository: ShelfRepository,
     private val lastRemoval: LastRemoval,
+    recentItems: RecentItems,
 ) : ViewModel() {
+
+    /** The items opened last, newest first, without any that left the collection since. */
+    val recent: StateFlow<List<Item>> = combine(itemRepository.items, recentItems.ids) { items, ids ->
+        ids.mapNotNull { id -> items.firstOrNull { it.id == id } }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Null until the first answer from the store arrives. */
     val items: StateFlow<List<Item>?> = itemRepository.items.map<List<Item>, List<Item>?> { it }

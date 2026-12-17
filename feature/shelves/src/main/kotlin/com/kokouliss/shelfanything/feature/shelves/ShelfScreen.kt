@@ -55,6 +55,7 @@ import com.kokouliss.shelfanything.core.domain.model.Item
 import com.kokouliss.shelfanything.core.domain.model.ItemSort
 import com.kokouliss.shelfanything.core.domain.model.MAX_TEXT
 import com.kokouliss.shelfanything.core.domain.model.Shelf
+import com.kokouliss.shelfanything.core.domain.model.matches
 import com.kokouliss.shelfanything.core.domain.model.sortItems
 import com.kokouliss.shelfanything.core.ui.R as CoreR
 import com.kokouliss.shelfanything.core.ui.component.AppIcon
@@ -216,7 +217,7 @@ internal fun ShelfScreen(
                         Flag.DONE -> item.done
                     } &&
                         (edition == null || item.edition == edition) &&
-                        (query.isBlank() || item.title.contains(query, ignoreCase = true) || item.creator.contains(query, ignoreCase = true))
+                        item.matches(query)
                 },
                 sort,
             )

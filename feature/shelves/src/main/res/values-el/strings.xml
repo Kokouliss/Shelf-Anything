@@ -62,4 +62,7 @@
     <string name="feature_shelves_sort_title">Τίτλος</string>
     <string name="feature_shelves_sort_creator">Συγγραφέας ή καλλιτέχνης</string>
     <string name="feature_shelves_sort_year">Έτος</string>
+    <string name="feature_shelves_search_all">Αναζήτηση σε όλα τα ράφια</string>
+    <string name="feature_shelves_search_all_body">Γράψε έναν τίτλο ή ένα όνομα· ψάχνουν όλα τα ράφια.</string>
+    <string name="feature_shelves_recent">Άνοιξες πρόσφατα</string>
 </resources>
