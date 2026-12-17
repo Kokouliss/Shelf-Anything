@@ -2,6 +2,7 @@
 <resources>
     <string name="core_ui_back">Πίσω</string>
     <string name="core_ui_cancel">Άκυρο</string>
+    <string name="core_ui_close">Κλείσιμο</string>
     <string name="core_ui_save">Αποθήκευση</string>
     <string name="core_ui_delete">Διαγραφή</string>
     <string name="core_ui_edit">Επεξεργασία</string>

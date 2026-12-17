@@ -4,6 +4,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -24,9 +28,12 @@ import com.kokouliss.shelfanything.core.ui.component.AppIcons
 import com.kokouliss.shelfanything.core.ui.component.EmptyState
 import com.kokouliss.shelfanything.core.ui.component.LoadingBox
 import com.kokouliss.shelfanything.core.ui.theme.ShelfAnythingTheme
+import com.kokouliss.shelfanything.feature.auth.HelpKey
 import com.kokouliss.shelfanything.feature.auth.LogsKey
 import com.kokouliss.shelfanything.feature.auth.SettingsKey
 import com.kokouliss.shelfanything.feature.auth.SignInRoute
+import com.kokouliss.shelfanything.feature.auth.WhatsNew
+import com.kokouliss.shelfanything.feature.auth.WhatsNewDialog
 import com.kokouliss.shelfanything.feature.auth.settingsEntries
 import com.kokouliss.shelfanything.feature.shelves.AddItemKey
 import com.kokouliss.shelfanything.feature.shelves.HomeKey
@@ -111,9 +118,20 @@ private fun SignedInNavigation() {
                 },
                 onOpenSettings = { backStack.add(SettingsKey) },
             )
-            settingsEntries(onBack = goBack, onOpenLogs = { backStack.add(LogsKey) })
+            settingsEntries(onBack = goBack, onOpenLogs = { backStack.add(LogsKey) }, onOpenHelp = { backStack.add(HelpKey) })
         },
     )
+    // Once after an update: what it brought. The list stays reachable from the build row in Settings.
+    val context = LocalContext.current
+    var showWhatsNew by remember { mutableStateOf(WhatsNew.isUnseen(context)) }
+    if (showWhatsNew) {
+        WhatsNewDialog(
+            onDismiss = {
+                showWhatsNew = false
+                WhatsNew.markSeen(context)
+            },
+        )
+    }
 }
 
 /** Shown by builds made without `app/google-services.json`, instead of crashing on the first Firebase call. */

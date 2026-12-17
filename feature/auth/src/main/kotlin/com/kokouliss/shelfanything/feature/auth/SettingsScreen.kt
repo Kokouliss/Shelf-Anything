@@ -6,19 +6,14 @@ import androidx.activity.compose.LocalActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -56,7 +51,9 @@ import com.kokouliss.shelfanything.core.ui.component.AnyKindWordmark
 import com.kokouliss.shelfanything.core.ui.component.AppIcon
 import com.kokouliss.shelfanything.core.ui.component.AppIcons
 import com.kokouliss.shelfanything.core.ui.component.BackButton
+import com.kokouliss.shelfanything.core.ui.component.ChoiceRow
 import com.kokouliss.shelfanything.core.ui.component.ConfirmDialog
+import com.kokouliss.shelfanything.core.ui.component.SettingRow
 import com.kokouliss.shelfanything.core.ui.component.ShelfChecklist
 import com.kokouliss.shelfanything.core.ui.component.TextInputDialog
 import com.kokouliss.shelfanything.core.ui.component.label
@@ -82,7 +79,7 @@ private val NightModes = listOf(
 )
 
 @Composable
-internal fun SettingsRoute(onBack: () -> Unit, onOpenLogs: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+internal fun SettingsRoute(onBack: () -> Unit, onOpenLogs: () -> Unit, onOpenHelp: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val user by viewModel.user.collectAsStateWithLifecycle()
     val enabledShelves by viewModel.enabledShelves.collectAsStateWithLifecycle()
     val itemCount by viewModel.itemCount.collectAsStateWithLifecycle()
@@ -125,6 +122,10 @@ internal fun SettingsRoute(onBack: () -> Unit, onOpenLogs: () -> Unit, viewModel
         onDeleteWithPassword = viewModel::deleteAccountWithPassword,
         verificationSent = verificationSent,
         onSendVerification = viewModel::sendVerificationEmail,
+        build = buildNumber(context),
+        onOpenHelp = onOpenHelp,
+        onShareApp = { shareApp(context) },
+        onWriteToUs = { writeToUs(context) },
         onOpenLogs = onOpenLogs,
         onBack = onBack,
     )
@@ -167,10 +168,15 @@ internal fun SettingsScreen(
     onDeleteWithPassword: (String) -> Unit,
     verificationSent: Boolean,
     onSendVerification: () -> Unit,
+    build: Long,
+    onOpenHelp: () -> Unit,
+    onShareApp: () -> Unit,
+    onWriteToUs: () -> Unit,
     onOpenLogs: () -> Unit,
     onBack: () -> Unit,
 ) {
     val title = stringResource(R.string.feature_auth_settings_title)
+    var showWhatsNew by rememberSaveable { mutableStateOf(false) }
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var askPassword by rememberSaveable { mutableStateOf(false) }
@@ -210,41 +216,67 @@ internal fun SettingsScreen(
             ShelfChecklist(enabledShelves, onToggleShelf)
             HorizontalDivider(Modifier.padding(top = 8.dp))
 
+            // One row per choice, showing its value: the family's rule for Settings.
+            SectionTitle(stringResource(R.string.feature_auth_look))
+            ChoiceRow(
+                title = stringResource(R.string.feature_auth_appearance),
+                options = NightModes.map { (mode, label) -> mode to stringResource(label) },
+                selected = nightMode,
+                onSelect = onNightModeChange,
+                hint = stringResource(R.string.feature_auth_appearance_hint),
+            )
+            ChoiceRow(
+                title = stringResource(R.string.feature_auth_language),
+                options = listOf(SYSTEM_LANGUAGE to stringResource(R.string.feature_auth_same_as_phone)) + Languages,
+                selected = languageTag,
+                onSelect = onLanguageChange,
+            )
+            HorizontalDivider(Modifier.padding(top = 8.dp))
+
             SectionTitle(stringResource(R.string.feature_auth_your_collection))
             val count = pluralStringResource(R.plurals.feature_auth_item_count, itemCount, itemCount)
-            ListItem(
-                leadingContent = { AppIcon(AppIcons.Share, null) },
-                headlineContent = { Text(stringResource(R.string.feature_auth_share_library)) },
-                supportingContent = { Text(count) },
-                modifier = Modifier.clickable(enabled = itemCount > 0, role = Role.Button, onClick = onShare),
+            SettingRow(
+                title = stringResource(R.string.feature_auth_share_library),
+                hint = count,
+                icon = AppIcons.Share,
+                enabled = itemCount > 0,
+                onClick = onShare,
             )
-            ListItem(
-                leadingContent = { AppIcon(AppIcons.OpenInNew, null) },
-                headlineContent = { Text(stringResource(R.string.feature_auth_export_csv)) },
-                supportingContent = { Text(stringResource(R.string.feature_auth_export_csv_hint)) },
-                modifier = Modifier.clickable(enabled = itemCount > 0, role = Role.Button, onClick = onExport),
+            SettingRow(
+                title = stringResource(R.string.feature_auth_export_csv),
+                hint = stringResource(R.string.feature_auth_export_csv_hint),
+                icon = AppIcons.OpenInNew,
+                enabled = itemCount > 0,
+                onClick = onExport,
             )
             HorizontalDivider(Modifier.padding(top = 8.dp))
 
-            SectionTitle(stringResource(R.string.feature_auth_appearance))
-            Column(Modifier.selectableGroup()) {
-                NightModes.forEach { (mode, label) ->
-                    Choice(stringResource(label), selected = nightMode == mode, onClick = { onNightModeChange(mode) })
-                }
-            }
-            HorizontalDivider(Modifier.padding(top = 8.dp))
-
-            SectionTitle(stringResource(R.string.feature_auth_language))
-            Column(Modifier.selectableGroup()) {
-                Choice(
-                    label = stringResource(R.string.feature_auth_same_as_phone),
-                    selected = languageTag == SYSTEM_LANGUAGE,
-                    onClick = { onLanguageChange(SYSTEM_LANGUAGE) },
-                )
-                Languages.forEach { (tag, name) ->
-                    Choice(label = name, selected = languageTag == tag, onClick = { onLanguageChange(tag) })
-                }
-            }
+            SectionTitle(stringResource(R.string.feature_auth_about))
+            SettingRow(
+                title = stringResource(R.string.feature_auth_help),
+                hint = stringResource(R.string.feature_auth_help_hint),
+                icon = AppIcons.Help,
+                onClick = onOpenHelp,
+            )
+            SettingRow(
+                title = stringResource(R.string.feature_auth_share_app),
+                hint = stringResource(R.string.feature_auth_share_app_hint),
+                icon = AppIcons.Share,
+                onClick = onShareApp,
+            )
+            SettingRow(
+                title = stringResource(R.string.feature_auth_write_to_us),
+                hint = stringResource(R.string.feature_auth_write_to_us_hint),
+                icon = AppIcons.Mail,
+                onClick = onWriteToUs,
+            )
+            // The first question when a change cannot be seen is which build the phone runs.
+            SettingRow(
+                title = stringResource(R.string.feature_auth_build, build),
+                hint = stringResource(R.string.feature_auth_build_hint),
+                icon = AppIcons.Info,
+                onClick = { showWhatsNew = true },
+            )
             HorizontalDivider(Modifier.padding(top = 8.dp))
 
             SectionTitle(stringResource(R.string.feature_auth_troubleshooting))
@@ -304,6 +336,7 @@ internal fun SettingsScreen(
         }
     }
 
+    if (showWhatsNew) WhatsNewDialog(onDismiss = { showWhatsNew = false })
     if (confirmDelete) {
         ConfirmDialog(
             title = stringResource(R.string.feature_auth_delete_account),
@@ -360,22 +393,6 @@ private fun SectionTitle(text: String) {
     )
 }
 
-/** One radio row of a section. */
-@Composable
-private fun Choice(label: String, selected: Boolean, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // The whole row is the control. A second click target inside it would be read out twice.
-        RadioButton(selected = selected, onClick = null)
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 16.dp))
-    }
-}
-
 @PreviewLightDark
 @Composable
 private fun SettingsScreenPreview() {
@@ -397,6 +414,10 @@ private fun SettingsScreenPreview() {
             onDeleteWithPassword = {},
             verificationSent = false,
             onSendVerification = {},
+            build = 12,
+            onOpenHelp = {},
+            onShareApp = {},
+            onWriteToUs = {},
             onOpenLogs = {},
             onBack = {},
         )
