@@ -1,6 +1,5 @@
 package com.kokouliss.shelfanything.core.data.firebase
 
-import android.util.Log
 import com.google.android.gms.tasks.Task
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
@@ -8,6 +7,7 @@ import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.kokouliss.shelfanything.core.data.log.AppLog
 import com.kokouliss.shelfanything.core.domain.model.Comment
 import com.kokouliss.shelfanything.core.domain.model.Edition
 import com.kokouliss.shelfanything.core.domain.model.Item
@@ -157,5 +157,5 @@ internal val FirebaseUser.shownName: String
  * later. A rejection (for example by the security rules) arrives much later, so it is only logged.
  */
 internal fun Task<*>.logFailure(action: String) {
-    addOnFailureListener { Log.w("ShelfAnythingSync", "Could not $action", it) }
+    addOnFailureListener { AppLog.w("Sync", "Could not $action", it) }
 }

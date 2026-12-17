@@ -1,6 +1,6 @@
 package com.kokouliss.shelfanything.core.data.metadata
 
-import android.util.Log
+import com.kokouliss.shelfanything.core.data.log.AppLog
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -28,23 +28,27 @@ internal class Http @Inject constructor(private val client: OkHttpClient) {
         val request = Request.Builder().url(url).header("User-Agent", USER_AGENT).apply {
             headers.forEach { (name, value) -> header(name, value) }
         }.build()
+        val safeUrl = AppLog.redact(url)
+        val started = System.currentTimeMillis()
         try {
             client.newCall(request).execute().use { response ->
+                val ms = System.currentTimeMillis() - started
                 if (response.isSuccessful) {
+                    AppLog.d(TAG, "GET $safeUrl: ${response.code} in $ms ms")
                     response.body.string()
                 } else {
-                    Log.w(TAG, "$url answered ${response.code}")
+                    AppLog.w(TAG, "GET $safeUrl: ${response.code} in $ms ms")
                     null
                 }
             }
         } catch (e: IOException) {
-            Log.w(TAG, "Could not reach $url", e)
+            AppLog.w(TAG, "GET $safeUrl: could not reach the site", e)
             null
         }
     }
 
     private companion object {
-        const val TAG = "ShelfAnythingHttp"
+        const val TAG = "Http"
     }
 }
 

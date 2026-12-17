@@ -2,7 +2,6 @@ package com.kokouliss.shelfanything.feature.auth
 
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.util.Log
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
@@ -12,6 +11,9 @@ import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
+import com.kokouliss.shelfanything.core.data.log.AppLog
+
+private const val TAG = "Auth"
 
 internal sealed interface GoogleSignInResult {
     data class Success(val idToken: String) : GoogleSignInResult
@@ -34,7 +36,10 @@ internal suspend fun requestGoogleIdToken(activity: Activity): GoogleSignInResul
     // because the project must still compile before that file is added.
     @SuppressLint("DiscouragedApi")
     val clientIdRes = activity.resources.getIdentifier("default_web_client_id", "string", activity.packageName)
-    if (clientIdRes == 0) return GoogleSignInResult.NotConfigured
+    if (clientIdRes == 0) {
+        AppLog.w(TAG, "No default_web_client_id in this build: Google sign-in is not configured")
+        return GoogleSignInResult.NotConfigured
+    }
 
     val request = GetCredentialRequest.Builder()
         .addCredentialOption(GetSignInWithGoogleOption.Builder(activity.getString(clientIdRes)).build())
@@ -49,12 +54,12 @@ internal suspend fun requestGoogleIdToken(activity: Activity): GoogleSignInResul
             GoogleSignInResult.Failed
         }
     } catch (e: GetCredentialException) {
-        Log.w("ShelfAnythingAuth", "Google sign-in did not finish", e)
+        AppLog.w(TAG, "Google sign-in did not finish", e)
         e.toSignInResult()
     } catch (e: GoogleIdTokenParsingException) {
-        Log.w("ShelfAnythingAuth", "Google returned an unreadable ID token", e)
+        AppLog.w(TAG, "Google returned an unreadable ID token", e)
         GoogleSignInResult.Failed
-    }
+    }.also { AppLog.i(TAG, "Google sign-in sheet: ${it::class.simpleName}") }
 }
 
 /**

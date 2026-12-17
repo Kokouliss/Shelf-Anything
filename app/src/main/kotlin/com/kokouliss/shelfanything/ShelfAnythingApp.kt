@@ -2,6 +2,7 @@ package com.kokouliss.shelfanything
 
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -14,12 +15,14 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.kokouliss.shelfanything.core.data.log.AppLog
 import com.kokouliss.shelfanything.core.domain.repository.AuthRepository
 import com.kokouliss.shelfanything.core.domain.repository.ShelfRepository
 import com.kokouliss.shelfanything.core.ui.component.AppIcons
 import com.kokouliss.shelfanything.core.ui.component.EmptyState
 import com.kokouliss.shelfanything.core.ui.component.LoadingBox
 import com.kokouliss.shelfanything.core.ui.theme.ShelfAnythingTheme
+import com.kokouliss.shelfanything.feature.auth.LogsKey
 import com.kokouliss.shelfanything.feature.auth.SettingsKey
 import com.kokouliss.shelfanything.feature.auth.SignInRoute
 import com.kokouliss.shelfanything.feature.auth.settingsEntries
@@ -53,6 +56,7 @@ internal class AppViewModel @Inject constructor(authRepository: AuthRepository, 
 internal fun ShelfAnythingApp(viewModel: AppViewModel = hiltViewModel()) {
     val authState by viewModel.authState.collectAsStateWithLifecycle()
     val shelvesPicked by viewModel.shelvesPicked.collectAsStateWithLifecycle()
+    LaunchedEffect(authState, shelvesPicked) { AppLog.i("App", "Auth $authState, shelves picked: $shelvesPicked") }
     when (authState) {
         AuthState.Loading -> Surface { LoadingBox() }
         AuthState.SignedOut -> SignInRoute()
@@ -68,6 +72,8 @@ internal fun ShelfAnythingApp(viewModel: AppViewModel = hiltViewModel()) {
 private fun SignedInNavigation() {
     val backStack = rememberNavBackStack(HomeKey)
     val goBack: () -> Unit = { backStack.removeLastOrNull() }
+    val current = backStack.lastOrNull()
+    LaunchedEffect(current) { AppLog.i("Nav", "Screen $current") }
 
     NavDisplay(
         backStack = backStack,
@@ -89,7 +95,7 @@ private fun SignedInNavigation() {
                 },
                 onOpenSettings = { backStack.add(SettingsKey) },
             )
-            settingsEntries(onBack = goBack)
+            settingsEntries(onBack = goBack, onOpenLogs = { backStack.add(LogsKey) })
         },
     )
 }

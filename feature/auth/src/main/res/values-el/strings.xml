@@ -47,6 +47,15 @@
     <string name="feature_auth_appearance_dark">Σκούρα</string>
     <string name="feature_auth_language">Γλώσσα</string>
     <string name="feature_auth_same_as_phone">Ίδια με του κινητού</string>
+    <string name="feature_auth_troubleshooting">Αντιμετώπιση προβλημάτων</string>
+    <string name="feature_auth_logs">Αρχείο καταγραφής</string>
+    <string name="feature_auth_logs_hint">Τι έκανε η εφαρμογή και κάθε σφάλμα, για να βρεθεί τι πήγε στραβά. Στείλε το όταν αναφέρεις ένα πρόβλημα.</string>
+    <string name="feature_auth_logs_location">Αποθηκεύεται στο %1$s</string>
+    <string name="feature_auth_share_logs">Κοινοποίηση καταγραφής</string>
+    <string name="feature_auth_clear_logs">Καθαρισμός καταγραφής</string>
+    <string name="feature_auth_clear_logs_confirm_text">Η καταγραφή σε αυτό το κινητό διαγράφεται. Η εφαρμογή ξεκινά αμέσως καινούργια.</string>
+    <string name="feature_auth_logs_empty_title">Δεν έχει καταγραφεί τίποτα ακόμα</string>
+    <string name="feature_auth_logs_empty_body">Χρησιμοποίησε λίγο την εφαρμογή και ξαναέλα.</string>
     <string name="feature_auth_sign_out">Αποσύνδεση</string>
     <string name="feature_auth_sign_out_confirm_text">Η συλλογή σου μένει στο cloud. Συνδέσου ξανά για να τη δεις.</string>
     <string name="feature_auth_delete_account">Διαγραφή λογαριασμού</string>
