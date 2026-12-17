@@ -25,7 +25,7 @@ android {
     namespace = "com.kokouliss.shelfanything"
 
     defaultConfig {
-        applicationId = "com.kokouliss.shelfanything"
+        applicationId = "com.shelfanything.app"
         versionCode = buildNumber
         versionName = "0.1.$buildNumber"
     }

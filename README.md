@@ -22,7 +22,7 @@ The app stores everything in a Firebase project that you own. The free Spark pla
 3. Go to **Build > Firestore Database** and create a database in **production mode**. Choose a location close to you, for example `eur3 (Europe)`. The location cannot be changed later.
 4. In Firestore, open the **Rules** tab, replace the text with the contents of [`firebase/firestore.rules`](firebase/firestore.rules), and press **Publish**. Without this step the app cannot read or write anything. Repeat it whenever `firebase/firestore.rules` changes.
 5. Go to **Project settings > Your apps**, add an **Android app**, and enter:
-   - Package name: `com.kokouliss.shelfanything`
+   - Package name: `com.shelfanything.app`
    - SHA-1: `5E:BF:9C:15:BD:EF:A2:D2:88:F0:B2:39:01:8C:A5:5A:48:5E:2A:E8`. The console calls this field optional, but Google sign-in does not work without it. To add it later, open **Project settings > Your apps**, pick the Android app and press **Add fingerprint**.
 6. Download `google-services.json` and put it in the `app` folder, so the file is `app/google-services.json`. Do this after step 2, because the file must contain the Google sign-in client id. The file is ignored by git on purpose.
 7. For the GitHub builds, add the same file as a repository secret named `GOOGLE_SERVICES_JSON` (its whole text) under **Settings → Secrets and variables → Actions**.
