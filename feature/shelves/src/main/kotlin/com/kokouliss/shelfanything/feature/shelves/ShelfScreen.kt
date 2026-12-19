@@ -12,9 +12,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -152,13 +156,36 @@ internal fun ShelfScreen(
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = onAddItem,
-                icon = { AppIcon(AppIcons.Add, null) },
-                text = { Text(stringResource(R.string.feature_shelves_add)) },
-            )
+            // An empty shelf has its Add button in the middle of the page instead.
+            if (!items.isNullOrEmpty()) {
+                ExtendedFloatingActionButton(
+                    onClick = onAddItem,
+                    icon = { AppIcon(AppIcons.Add, null) },
+                    text = { Text(stringResource(R.string.feature_shelves_add)) },
+                )
+            }
         },
     ) { padding ->
+        if (items == null) {
+            LoadingBox(Modifier.padding(padding))
+            return@Scaffold
+        }
+        if (items.isEmpty()) {
+            // No search box or filters yet: with nothing to search, they only confused the first visit.
+            EmptyState(
+                AppIcons.Add,
+                stringResource(R.string.feature_shelves_empty_title),
+                stringResource(R.string.feature_shelves_empty_body),
+                Modifier.padding(padding),
+            ) {
+                Button(onClick = onAddItem) {
+                    AppIcon(AppIcons.Add, null, Modifier.size(ButtonDefaults.IconSize))
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(stringResource(R.string.feature_shelves_add))
+                }
+            }
+            return@Scaffold
+        }
         Column(Modifier.padding(padding).pageWidth()) {
             OutlinedTextField(
                 value = query,
@@ -204,10 +231,6 @@ internal fun ShelfScreen(
                     }
                 }
             }
-            if (items == null) {
-                LoadingBox()
-                return@Column
-            }
             val shown = sortItems(
                 items.filter { item ->
                     when (flag) {
@@ -222,11 +245,7 @@ internal fun ShelfScreen(
                 sort,
             )
             if (shown.isEmpty()) {
-                if (items.isEmpty()) {
-                    EmptyState(AppIcons.Add, stringResource(R.string.feature_shelves_empty_title), stringResource(R.string.feature_shelves_empty_body))
-                } else {
-                    EmptyState(AppIcons.Search, stringResource(R.string.feature_shelves_no_match), stringResource(R.string.feature_shelves_no_match_body))
-                }
+                EmptyState(AppIcons.Search, stringResource(R.string.feature_shelves_no_match), stringResource(R.string.feature_shelves_no_match_body))
             } else {
                 BoxWithConstraints {
                     val columns = (maxWidth / coverWidth).toInt().coerceIn(2, 8)
