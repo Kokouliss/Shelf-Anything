@@ -96,6 +96,7 @@
         <item>Sort a shelf by title, author or year from its top bar; each shelf remembers its order and filters; Cover size under Look</item>
         <item>Search every shelf at once from Home, and the covers you opened last at the top of Home</item>
         <item>The privacy policy in Settings, under About</item>
+        <item>An empty shelf shows one Add button in the middle, without the search box</item>
     </string-array>
     <string name="feature_auth_privacy">Privacy policy</string>
     <string name="feature_auth_privacy_hint">What the app keeps about you, and how to delete your account.</string>
