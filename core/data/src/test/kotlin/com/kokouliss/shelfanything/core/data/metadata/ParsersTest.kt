@@ -105,12 +105,48 @@ class ParsersTest {
     }
 
     @Test
-    fun tmdbSkipsResultsWithoutATitle() {
-        val body = """{"results":[{"id":348,"title":"Alien","original_title":"Alien","release_date":"1979-05-25",
-            "overview":"Nostromo.","poster_path":"/p.jpg","vote_average":8.157,"vote_count":15000,"original_language":"en"},{"id":1}]}"""
-        val alien = Tmdb.parse(body).single()
-        assertEquals("https://image.tmdb.org/t/p/w342/p.jpg", alien.coverUrl)
-        assertEquals(1979, alien.year)
+    fun wikidataSearchGivesTheFilmIdsAndOnlyThoseGoIntoTheQuery() {
+        val body = """{"query":{"search":[{"ns":0,"title":"Q103569","snippet":"1979 film"},{"ns":120,"title":"Property:P31"}]}}"""
+        assertEquals(listOf("Q103569"), Wikidata.parseSearch(body))
+        val query = URLDecoder.decode(Wikidata.detailsUrl(listOf("Q103569", "Q1 } DROP")), "UTF-8")
+        assertTrue(query.contains("VALUES ?film { wd:Q103569 }"))
+    }
+
+    @Test
+    fun wikidataFilmsGiveDirectorYearCommonsPictureAndLinks() {
+        val body = """{"results":{"bindings":[{"film":{"type":"uri","value":"http://www.wikidata.org/entity/Q155163"},
+            "filmLabel":{"xml:lang":"en","type":"literal","value":"Alien vs. Predator"},
+            "filmDescription":{"xml:lang":"en","type":"literal","value":"2004 film directed by Paul W. S. Anderson"},
+            "sitelinks":{"type":"literal","value":"46"},"released":{"type":"literal","value":"2004-08-13T00:00:00Z"},
+            "minutes":{"type":"literal","value":"100"},"imdb":{"type":"literal","value":"tt0370263"},
+            "image":{"type":"uri","value":"http://commons.wikimedia.org/wiki/Special:FilePath/DragonCon-AlienVsPredator.jpg"},
+            "article":{"xml:lang":"en","type":"literal","value":"Alien vs. Predator (film)"},
+            "directors":{"type":"literal","value":"Paul W. S. Anderson"},"genres":{"type":"literal","value":"science fiction film|horror film"},
+            "countries":{"type":"literal","value":"United States|Canada"},"languages":{"type":"literal","value":"English"}},
+            {"film":{"type":"uri","value":"http://www.wikidata.org/entity/Q1"},"filmLabel":{"type":"literal","value":"Q1"},
+            "sitelinks":{"type":"literal","value":"0"},"directors":{"type":"literal","value":""}}]}}"""
+        val avp = Wikidata.parseDetails(body).single()
+        assertEquals("Alien vs. Predator", avp.title)
+        assertEquals("Paul W. S. Anderson", avp.creator)
+        assertEquals(2004, avp.year)
+        assertEquals("Q155163", avp.sourceId)
+        assertEquals("2004 film directed by Paul W. S. Anderson", avp.description)
+        assertEquals("https://commons.wikimedia.org/wiki/Special:FilePath/DragonCon-AlienVsPredator.jpg?width=342", avp.coverUrl)
+        assertEquals("100 min", avp.details["Runtime"])
+        assertEquals("science fiction film, horror film", avp.details["Genres"])
+        assertEquals("https://www.imdb.com/title/tt0370263/", avp.details["IMDb"])
+        assertEquals("https://en.wikipedia.org/wiki/Alien_vs._Predator_%28film%29", avp.details["Wikipedia"])
+        assertEquals("https://commons.wikimedia.org/wiki/File:DragonCon-AlienVsPredator.jpg", avp.details["Picture"])
+        assertEquals("Alien vs. Predator (film)", Wikidata.articleTitle(avp))
+    }
+
+    @Test
+    fun wikipediaIntrosAreKeyedByArticleTitleAndMissingPagesAreLeftOut() {
+        val body = """{"query":{"pages":[{"pageid":1,"title":"Alien (film)","extract":"Alien is a 1979 film.\n\nIt was directed by Ridley Scott."},
+            {"title":"Nope","missing":true}]}}"""
+        val intros = Wikipedia.parseExtracts(body)
+        assertEquals(mapOf("Alien (film)" to "Alien is a 1979 film.\n\nIt was directed by Ridley Scott."), intros)
+        assertTrue(Wikipedia.extractsUrl(listOf("Alien (film)", "Alien 3")).contains("titles=Alien+%28film%29%7CAlien+3"))
     }
 
     @Test

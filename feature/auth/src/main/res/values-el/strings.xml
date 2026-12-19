@@ -67,7 +67,7 @@
     <string name="feature_auth_help_q_shelves">Λείπει ένα ράφι που συλλέγω.</string>
     <string name="feature_auth_help_a_shelves">Ενεργοποίησέ το στα Ράφια, στις Ρυθμίσεις. Ένα ράφι που κλείνεις κρατά ό,τι έχει και το ξαναδείχνει όταν ανοίξει.</string>
     <string name="feature_auth_help_q_not_found">Η αναζήτηση δεν βρίσκει τίποτα, ή βρίσκει λάθος.</string>
-    <string name="feature_auth_help_a_not_found">Κάθε ράφι ρωτά μία σελίδα: Open Library για βιβλία, TMDB για ταινίες, TVmaze για σειρές, MusicBrainz για μουσική, και ούτω καθεξής. Δοκίμασε άλλη γραφή ή τον πρωτότυπο τίτλο. Αν πάλι δεν υπάρχει, η Προσθήκη με το χέρι κρατά το barcode που σάρωσες.</string>
+    <string name="feature_auth_help_a_not_found">Κάθε ράφι ρωτά μία σελίδα: Open Library για βιβλία, Wikidata για ταινίες, TVmaze για σειρές, MusicBrainz για μουσική, και ούτω καθεξής. Δοκίμασε άλλη γραφή ή τον πρωτότυπο τίτλο. Αν πάλι δεν υπάρχει, η Προσθήκη με το χέρι κρατά το barcode που σάρωσες.</string>
     <string name="feature_auth_help_q_edition">Πού δηλώνω φυσικό ή ψηφιακό;</string>
     <string name="feature_auth_help_a_edition">Στη σελίδα του αντικειμένου, στην Κατάσταση, μόλις ανοίξεις το Το έχω. Οι ταινίες σε δίσκο παίρνουν και DVD, Blu-ray ή 4K. Κάθε ράφι έχει φίλτρα Φυσικό και Ψηφιακό πάνω από τα εξώφυλλα.</string>
     <string name="feature_auth_help_q_series">Πώς παρακολουθώ μια σειρά;</string>

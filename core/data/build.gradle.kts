@@ -10,15 +10,14 @@ android {
     namespace = "com.kokouliss.shelfanything.core.data"
     buildFeatures.buildConfig = true
 
-    // Keys for the three sites that need one (TMDB for movies, RAWG for video games, BoardGameGeek
-    // for board games). They come from local.properties on your own computer and from GitHub secrets
-    // in the workflow; without them those shelves say that the key is missing. See "Metadata sites" in the README.
+    // Keys for the two sites that need one (RAWG for video games, BoardGameGeek for board games).
+    // They come from local.properties on your own computer and from GitHub secrets in the workflow;
+    // without them those shelves say that the key is missing. See "Metadata sites" in the README.
     val keys = Properties().apply {
         rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
     }
     fun key(name: String) = (keys.getProperty(name) ?: System.getenv(name)).orEmpty()
     defaultConfig {
-        buildConfigField("String", "TMDB_API_KEY", "\"${key("TMDB_API_KEY")}\"")
         buildConfigField("String", "RAWG_API_KEY", "\"${key("RAWG_API_KEY")}\"")
         buildConfigField("String", "BGG_API_TOKEN", "\"${key("BGG_API_TOKEN")}\"")
     }
