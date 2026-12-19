@@ -1,5 +1,6 @@
 package com.kokouliss.shelfanything.feature.shelves
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -114,7 +115,7 @@ internal fun AddItemScreen(
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it.take(MAX_TEXT) },
-                    label = { Text(stringResource(R.string.feature_shelves_search_hint)) },
+                    label = { Text(stringResource(shelf.searchHint())) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { onSearch(query) }),
@@ -162,9 +163,21 @@ internal fun AddItemScreen(
     }
 }
 
-/** "Creator · 1999", whichever is known. */
+/** What the shelf's site can find, as the search field's label; the sites are in SiteMetadataRepository. */
+@StringRes
+private fun Shelf.searchHint(): Int = when (this) {
+    Shelf.BOOKS, Shelf.COMICS, Shelf.MANGA, Shelf.AUDIOBOOKS -> R.string.feature_shelves_search_hint_read
+    Shelf.MOVIES -> R.string.feature_shelves_search_hint_movies
+    Shelf.SERIES -> R.string.feature_shelves_search_hint_series
+    Shelf.ANIME -> R.string.feature_shelves_search_hint_anime
+    Shelf.CDS, Shelf.VINYL, Shelf.CASSETTES -> R.string.feature_shelves_search_hint_music
+    Shelf.VIDEO_GAMES -> R.string.feature_shelves_search_hint_video_games
+    Shelf.BOARD_GAMES -> R.string.feature_shelves_search_hint_board_games
+}
+
+/** "Actor: Al Pacino · 1983" for a result found through a name, else "Creator · 1999", whichever is known. */
 private fun subtitle(draft: ItemDraft): String =
-    listOfNotNull(draft.creator.takeIf { it.isNotBlank() }, draft.year?.toString()).joinToString(" · ")
+    listOfNotNull(draft.foundBy.ifBlank { draft.creator }.takeIf { it.isNotBlank() }, draft.year?.toString()).joinToString(" · ")
 
 @Composable
 private fun Note(text: String, onByHand: () -> Unit, isError: Boolean = false) {

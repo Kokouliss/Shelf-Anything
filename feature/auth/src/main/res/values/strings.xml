@@ -61,7 +61,7 @@
     <string name="feature_auth_help">Help</string>
     <string name="feature_auth_help_hint">Ten short answers.</string>
     <string name="feature_auth_help_q_add">How do I add something?</string>
-    <string name="feature_auth_help_a_add">Open a shelf and tap Add. Search by title, or tap the barcode button and point the camera at the barcode on the back. If the site does not know it, tap Add by hand and type it in.</string>
+    <string name="feature_auth_help_a_add">Open a shelf and tap Add. Search by title or by a name (author, artist, director, actor, studio), or tap the barcode button and point the camera at the barcode on the back. If the site does not know it, tap Add by hand and type it in.</string>
     <string name="feature_auth_help_q_flags">What do Own, Want and Read mean?</string>
     <string name="feature_auth_help_a_flags">Three separate marks on every item. Own: it is yours. Want: you would like it. Read, Watched, Listened or Played: you are through with it. Any mix is fine; a book can be read and not owned.</string>
     <string name="feature_auth_help_q_shelves">A shelf I collect is missing.</string>

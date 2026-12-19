@@ -45,6 +45,16 @@ Each shelf searches one site. Most need nothing; two need a free key. A shelf wi
 | Video games | [RAWG](https://rawg.io/apidocs) | `RAWG_API_KEY` (free, instant) |
 | Board games | [BoardGameGeek](https://boardgamegeek.com/wiki/page/BGG_XML_API2) | `BGG_API_TOKEN` (free, [register the app](https://boardgamegeek.com/applications), approval can take days) |
 
+The search box takes more than a title. On every shelf a barcode or ISBN typed in is looked up like a scanned one, and:
+
+- **Books, comics, manga, audiobooks:** the author, publisher, subject or ISBN, since Open Library's search covers them.
+- **Movies:** a director, writer, actor, producer, composer, studio, or the author a film is based on. Wikidata lists these as each film's facts, and a second query finds the films of the people or companies named; both lists are joined, best known film first.
+- **Series:** an actor, creator, writer or producer, through TVmaze's people search and that person's credits. Networks cannot be searched.
+- **Anime:** a studio, a director or author, a voice actor, or a character, all in the same AniList request.
+- **CDs, vinyl, cassettes:** the artist or the label. Song titles are not searched.
+- **Video games:** a developer, publisher or designer, through RAWG's slug of the name typed (`naughty-dog`, `hideo-kojima`). A maker RAWG spells differently (`valve-software`) finds only titles.
+- **Board games:** names only; BoardGameGeek's API has no other search.
+
 Barcodes: books use the ISBN on Open Library and music uses MusicBrainz. Movies, video games and board games have no barcode search on their sites, so the app asks [UPCitemdb](https://www.upcitemdb.com/wp/docs/main/development/getting-started/)'s free trial endpoint (about a hundred lookups a day per phone) for the product title and searches that.
 
 Put the keys in `local.properties` at the root of the project (ignored by git), one per line, such as `RAWG_API_KEY=...`, or in GitHub as repository secrets with the same names.

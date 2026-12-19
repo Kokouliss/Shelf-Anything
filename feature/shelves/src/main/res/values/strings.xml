@@ -22,9 +22,15 @@
     <string name="feature_shelves_no_match_body">Try another word or filter.</string>
 
     <string name="feature_shelves_add_to">Add to %1$s</string>
-    <string name="feature_shelves_search_hint">Search by title</string>
+    <string name="feature_shelves_search_hint_read">Title, author, ISBN or subject</string>
+    <string name="feature_shelves_search_hint_movies">Title, director, actor or studio</string>
+    <string name="feature_shelves_search_hint_series">Title, actor or creator</string>
+    <string name="feature_shelves_search_hint_anime">Title, studio, director or character</string>
+    <string name="feature_shelves_search_hint_music">Album, artist, label or barcode</string>
+    <string name="feature_shelves_search_hint_video_games">Title, developer or publisher</string>
+    <string name="feature_shelves_search_hint_board_games">Game name</string>
     <string name="feature_shelves_scan">Scan barcode</string>
-    <string name="feature_shelves_search_intro">Search by title, or scan the barcode on the back.</string>
+    <string name="feature_shelves_search_intro">Search by title or by a name, or scan the barcode on the back.</string>
     <string name="feature_shelves_add_by_hand">Add by hand</string>
     <string name="feature_shelves_needs_key">Searching for %1$s needs an API key that this build does not have. See \"Metadata sites\" in the README. You can still add by hand.</string>
     <string name="feature_shelves_search_failed">The search did not work. Check your connection and try again.</string>

@@ -1,5 +1,6 @@
 package com.kokouliss.shelfanything.core.data.metadata
 
+import com.kokouliss.shelfanything.core.domain.model.ItemDraft
 import com.kokouliss.shelfanything.core.domain.model.Shelf
 import java.net.URLDecoder
 import org.junit.Test
@@ -86,9 +87,9 @@ class ParsersTest {
     }
 
     @Test
-    fun musicBrainzSearchLooksAtTitleAndArtistAndEscapesLucene() {
+    fun musicBrainzSearchLooksAtTitleArtistAndLabelAndEscapesLucene() {
         val url = URLDecoder.decode(MusicBrainz.searchUrl("AC/DC Live", Shelf.CDS), "UTF-8")
-        assertTrue(url.contains("(release:(ac\\/dc AND live) OR artist:(ac\\/dc AND live)) AND format:CD"), url)
+        assertTrue(url.contains("(release:(ac\\/dc AND live) OR artist:(ac\\/dc AND live) OR label:(ac\\/dc AND live)) AND format:CD"), url)
     }
 
     @Test
@@ -172,5 +173,98 @@ class ParsersTest {
     fun upcTitleLosesTheDiscAndEditionWords() {
         assertEquals("Alien", UpcItemDb.workTitle("Alien (Blu-ray) [Region B] - Steelbook Edition"))
         assertEquals("The Legend of Zelda", UpcItemDb.workTitle("The Legend of Zelda - Nintendo Switch"))
+    }
+
+    @Test
+    fun tvmazePeopleMustHaveEveryWordTypedAndAtMostTwoAreTaken() {
+        val body = """[{"score":0.5,"person":{"id":1,"name":"Cranston Brect"}},{"score":0.5,"person":{"id":2,"name":"Bryan Cranston"}},
+            {"score":0.4,"person":{"id":3,"name":"Bryan Crane"}},{"score":0.3,"person":{"id":4,"name":"Bryan Cranston Jr"}},{"score":0.1}]"""
+        assertEquals(listOf("2" to "Bryan Cranston", "4" to "Bryan Cranston Jr"), Tvmaze.parsePeople(body, " bryan  cranston"))
+        assertEquals(listOf("1", "2"), Tvmaze.parsePeople(body, "Cranston").map { it.first })
+        assertTrue(Tvmaze.parsePeople(body, "Breaking Bad").isEmpty())
+    }
+
+    @Test
+    fun tvmazeCreditsGiveTheEmbeddedShowWithItsWeightAndWhoItWasFoundBy() {
+        val body = """[{"type":"Creator","_embedded":{"show":{"id":169,"name":"Breaking Bad","weight":100,"premiered":"2008-01-20","network":{"name":"AMC"}}}},
+            {"self":false,"voice":false,"_embedded":{"show":{"id":734,"name":"Battle Creek","weight":93}}},{"type":"Nothing"}]"""
+        val credits = Tvmaze.parseCredits(body, "Vince Gilligan")
+        assertEquals(listOf(100 to "Breaking Bad", 93 to "Battle Creek"), credits.map { (weight, show) -> weight to show.title })
+        assertEquals(listOf("Creator: Vince Gilligan", "Actor: Vince Gilligan"), credits.map { it.second.foundBy })
+        assertEquals("AMC", credits[0].second.creator)
+        assertEquals(2008, credits[0].second.year)
+        assertTrue(Tvmaze.creditsUrl("31025", "crew").endsWith("/people/31025/crewcredits?embed=show"))
+    }
+
+    @Test
+    fun aniListJoinsTitleStudioStaffAndCharacterMatchesOnceEachWithoutMangaOrAdultTitles() {
+        fun anime(id: Int, title: String) = """{"id":$id,"type":"ANIME","isAdult":false,"title":{"english":"$title"}}"""
+        val body = """{"data":{
+            "Page":{"media":[${anime(1, "Whisper of the Heart")}]},
+            "studios":{"studios":[{"name":"Studio Ghibli","media":{"nodes":[${anime(2, "Spirited Away")},${anime(1, "Whisper of the Heart")},
+                {"id":9,"type":"MANGA","isAdult":false,"title":{"english":"Nausicaa"}}]}}]},
+            "staff":{"staff":[{"name":{"full":"Hayao Miyazaki"},
+                "staffMedia":{"edges":[{"staffRole":"Director (ep 1-5)","node":${anime(3, "Howl's Moving Castle")}}]},
+                "characterMedia":{"nodes":[${anime(5, "Mei and the Kittenbus")}]}}]},
+            "characters":{"characters":[{"name":{"full":"Levi"},"media":{"nodes":[${anime(4, "Attack on Titan")},{"id":8,"type":"ANIME","isAdult":true,"title":{"english":"Nope"}}]}}]}}}"""
+        val found = AniList.parse(body)
+        assertEquals(
+            listOf("Whisper of the Heart", "Spirited Away", "Howl's Moving Castle", "Attack on Titan", "Mei and the Kittenbus"),
+            found.map { it.title },
+        )
+        assertEquals(
+            listOf("", "Studio: Studio Ghibli", "Director: Hayao Miyazaki", "Character: Levi", "Voice: Hayao Miyazaki"),
+            found.map { it.foundBy },
+        )
+        val request = AniList.searchBody("Ghibli")
+        assertTrue(request.contains("studios(search: \$search)") && request.contains("characters(search: \$search)"), request)
+    }
+
+    @Test
+    fun wikidataCreatorQueryKeepsTheWordsInsideOneStringAndGivesFilmIds() {
+        val query = URLDecoder.decode(Wikidata.creatorsUrl("Tom \"Hanks\" } DROP"), "UTF-8")
+        assertTrue(query.contains("""mwapi:search "Tom \"Hanks\" } DROP"; mwapi:language"""), query)
+        assertTrue(query.contains("""{ ?film wdt:P161 ?who . BIND(0 AS ?rank) BIND("Actor" AS ?role) } UNION { ?film wdt:P57 ?who ."""), query)
+        val body = """{"results":{"bindings":[
+            {"film":{"type":"uri","value":"http://www.wikidata.org/entity/Q134773"},"role":{"value":"Actor"},"whoLabel":{"value":"Tom Hanks"}},
+            {"film":{"type":"uri","value":"http://www.wikidata.org/entity/Q134773"},"role":{"value":"Producer"},"whoLabel":{"value":"Tom Hanks"}},
+            {"film":{"type":"uri","value":"http://www.wikidata.org/entity/Q47703"},"role":{"value":"Actor"},"whoLabel":{"value":"Al Pacino"}},
+            {"film":{"type":"uri","value":"http://www.wikidata.org/entity/P31"}}]}}"""
+        assertEquals(mapOf("Q134773" to "Actor: Tom Hanks", "Q47703" to "Actor: Al Pacino"), Wikidata.parseCreators(body))
+    }
+
+    @Test
+    fun rawgMakerSlugIsTheNameTypedAndAWholeCatalogueAnswerIsDropped() {
+        assertEquals("naughty-dog", Rawg.slug("  Naughty  Dog! "))
+        assertEquals("cd-projekt-red", Rawg.slug("CD Projekt RED"))
+        assertTrue(Rawg.byMakerUrl("developers", "naughty-dog", "k").contains("&developers=naughty-dog&"))
+        val game = """{"id":3498,"name":"Grand Theft Auto V","released":"2013-09-17","platforms":[]}"""
+        assertEquals(listOf("Grand Theft Auto V"), Rawg.parseMaker("""{"count":1529,"results":[$game]}""").map { it.title })
+        assertTrue(Rawg.parseMaker("""{"count":893401,"results":[$game]}""").isEmpty())
+        assertTrue(Rawg.parseMaker("""{"detail":"Not found."}""").isEmpty())
+    }
+
+    @Test
+    fun resultsSayWhichFactTheWordsMatchedUnlessTheTitleDoes() {
+        val king = ItemDraft(Shelf.BOOKS, "It", details = mapOf("Authors" to "Stephen King", "Subjects" to "Horror, Clowns", "Open Library" to "https://openlibrary.org/king"))
+        val myths = ItemDraft(Shelf.BOOKS, "Theogony", details = mapOf("Authors" to "Hesiod", "Subjects" to "Poetry, Greek mythology"))
+        val titled = ItemDraft(Shelf.BOOKS, "Stephen King Goes to the Movies", details = mapOf("Authors" to "Stephen King"))
+        val explained = ItemDraft(Shelf.MOVIES, "Scarface", details = mapOf("Directors" to "Brian De Palma"), foundBy = "Actor: Al Pacino")
+        val unexplained = ItemDraft(Shelf.MOVIES, "Heat", details = mapOf("Countries" to "United States"), description = "film with Al Pacino")
+        assertEquals(
+            listOf("Author: Stephen King", "", "", "Actor: Al Pacino", ""),
+            explain(listOf(king, titled, myths, explained, unexplained), "stephen KING").map { it.foundBy },
+        )
+        assertEquals("Subject: Greek mythology", explain(listOf(myths), "greek mythology").single().foundBy)
+        assertEquals("Country: United States", explain(listOf(unexplained), "united states").single().foundBy)
+    }
+
+    @Test
+    fun typedBarcodesAndIsbnsAreToldFromWords() {
+        assertEquals("9780340960196", typedBarcode("978-0-340-96019-6"))
+        assertEquals("034096019X", typedBarcode("034096019x"))
+        assertEquals("5099969943515", typedBarcode("5099969943515"))
+        assertNull(typedBarcode("1984"))
+        assertNull(typedBarcode("2001 a space odyssey"))
     }
 }

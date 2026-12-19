@@ -14,14 +14,14 @@ internal object MusicBrainz {
     }
 
     /**
-     * Releases whose title or artist has every word, in this shelf's format. With [fuzzy], each
+     * Releases whose title, artist or label has every word, in this shelf's format. With [fuzzy], each
      * word of four letters or more may be off by a letter or two: the second try after the exact
      * words found nothing, so that "gorilaz" still finds Gorillaz.
      */
     fun searchUrl(query: String, shelf: Shelf, fuzzy: Boolean = false): String {
         val words = query.split(Regex("\\s+")).filter { it.isNotBlank() }
             .joinToString(" AND ") { word -> word.lowercase().lucene() + if (fuzzy && word.length > 3) "~" else "" }
-        val lucene = "(release:($words) OR artist:($words)) AND format:${format(shelf)}"
+        val lucene = "(release:($words) OR artist:($words) OR label:($words)) AND format:${format(shelf)}"
         return "https://musicbrainz.org/ws/2/release/?query=${lucene.encode()}&fmt=json&limit=20"
     }
 
