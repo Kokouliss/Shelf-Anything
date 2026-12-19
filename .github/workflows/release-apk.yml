@@ -53,7 +53,6 @@ jobs:
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
           # The metadata sites that need a key (see "Metadata sites" in the README). Empty is fine.
-          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           RAWG_API_KEY: ${{ secrets.RAWG_API_KEY }}
           BGG_API_TOKEN: ${{ secrets.BGG_API_TOKEN }}
       - uses: softprops/action-gh-release@v2

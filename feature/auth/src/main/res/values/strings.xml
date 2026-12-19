@@ -67,7 +67,7 @@
     <string name="feature_auth_help_q_shelves">A shelf I collect is missing.</string>
     <string name="feature_auth_help_a_shelves">Switch it on under Shelves in Settings. A shelf you switch off keeps its items and shows them again when it comes back.</string>
     <string name="feature_auth_help_q_not_found">The search finds nothing, or the wrong thing.</string>
-    <string name="feature_auth_help_a_not_found">Each shelf asks one site: Open Library for books, TMDB for movies, TVmaze for series, MusicBrainz for music, and so on. Try another spelling or the original title. If it is still not there, Add by hand keeps the barcode you scanned.</string>
+    <string name="feature_auth_help_a_not_found">Each shelf asks one site: Open Library for books, Wikidata for movies, TVmaze for series, MusicBrainz for music, and so on. Try another spelling or the original title. If it is still not there, Add by hand keeps the barcode you scanned.</string>
     <string name="feature_auth_help_q_edition">Where do I say physical or digital?</string>
     <string name="feature_auth_help_a_edition">On the item page, under Status, once Own is on. Movies on disc also take DVD, Blu-ray or 4K. Each shelf has a Physical and a Digital filter above its covers.</string>
     <string name="feature_auth_help_q_series">How do I keep track of a series?</string>

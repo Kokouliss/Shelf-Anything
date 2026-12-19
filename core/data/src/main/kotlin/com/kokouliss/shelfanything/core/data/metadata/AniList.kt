@@ -6,7 +6,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** Anime, from AniList's GraphQL API. No key; 30 requests a minute. Jikan stays as the backup. */
+/** Anime, from AniList's GraphQL API. No key; 30 requests a minute. Free for commercial apps under $150 a month of revenue. */
 internal object AniList {
     const val SOURCE = "anilist"
     const val URL = "https://graphql.anilist.co"

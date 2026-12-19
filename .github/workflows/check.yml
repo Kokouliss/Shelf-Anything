@@ -54,7 +54,6 @@ jobs:
           mkdir -p out
           cp app/build/outputs/apk/debug/app-debug.apk "out/shelf-anything-pr-${{ github.event.pull_request.number }}.apk"
         env:
-          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           RAWG_API_KEY: ${{ secrets.RAWG_API_KEY }}
           BGG_API_TOKEN: ${{ secrets.BGG_API_TOKEN }}
       - uses: actions/upload-artifact@v4

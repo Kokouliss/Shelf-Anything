@@ -33,21 +33,32 @@ If you choose a Google account and land back on the sign-in screen, the SHA-1 is
 
 ## Metadata sites
 
-Each shelf searches one site. Most need nothing; three need a free key. A shelf without its key says so in the app, and items can still be added by hand.
+Each shelf searches one site. Most need nothing; two need a free key. A shelf without its key says so in the app, and items can still be added by hand.
 
 | Shelf | Site | Key |
 |---|---|---|
 | Books, comics, manga, audiobooks | [Open Library](https://openlibrary.org/developers/api) | none |
-| Movies | [TMDB](https://www.themoviedb.org/settings/api) | `TMDB_API_KEY` (free, instant) |
+| Movies | [Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access) for the films and their facts, [Wikipedia](https://www.mediawiki.org/wiki/API:Get_the_contents_of_a_page) for the opening paragraph | none |
 | Series | [TVmaze](https://www.tvmaze.com/api) | none |
-| Anime | [AniList](https://anilist.co/graphiql), [Jikan](https://jikan.moe) (MyAnimeList) as backup | none |
+| Anime | [AniList](https://anilist.co/graphiql) | none |
 | CDs, vinyl, cassettes | [MusicBrainz](https://musicbrainz.org/doc/MusicBrainz_API) + Cover Art Archive | none |
 | Video games | [RAWG](https://rawg.io/apidocs) | `RAWG_API_KEY` (free, instant) |
 | Board games | [BoardGameGeek](https://boardgamegeek.com/wiki/page/BGG_XML_API2) | `BGG_API_TOKEN` (free, [register the app](https://boardgamegeek.com/applications), approval can take days) |
 
 Barcodes: books use the ISBN on Open Library and music uses MusicBrainz. Movies, video games and board games have no barcode search on their sites, so the app asks [UPCitemdb](https://www.upcitemdb.com/wp/docs/main/development/getting-started/)'s free trial endpoint (about a hundred lookups a day per phone) for the product title and searches that.
 
-Put the keys in `local.properties` at the root of the project (ignored by git), one per line, such as `TMDB_API_KEY=...`, or in GitHub as repository secrets with the same names. Attribution the sites ask for: TMDB wants "This product uses the TMDB API but is not endorsed or certified by TMDB" and its logo on any public listing; BoardGameGeek wants a "Powered by BGG" notice. Both belong on the Play Store page and in an About screen before the store release.
+Put the keys in `local.properties` at the root of the project (ignored by git), one per line, such as `RAWG_API_KEY=...`, or in GitHub as repository secrets with the same names.
+
+### Commercial use
+
+The app will carry ads and a subscription later, so every site was checked against its own terms on 2026-12-19 and only sites that allow commercial use are called; nothing has to be swapped when the app starts earning.
+
+- Open Library, Wikidata (CC0), Wikipedia (CC BY-SA), TVmaze (CC BY-SA) and UPCitemdb set no commercial condition. Wikipedia and TVmaze want credit, so each item links to its page there.
+- RAWG is free for commercial use within 20,000 requests a month, with a link to RAWG wherever its data shows; the item details have one.
+- AniList is free while the app earns under $150 a month; above that it asks for a licence (contact@anilist.co).
+- MusicBrainz data is CC0; MetaBrainz asks commercial apps to sign up as a supporter, with a $0 "stealth start-up" tier until the app earns.
+- BoardGameGeek's standard licence is non-commercial, so commercial use must be declared when the app is registered for its token, and public uses show a "Powered by BGG" notice. That notice belongs on the Play Store page and in an About screen before the store release.
+- Not used for that reason: TMDB (free key is non-commercial, $149 a month otherwise), OMDb (CC BY-NC), Discogs (images may not be used commercially) and Jikan (scrapes MyAnimeList, whose agreement forbids it).
 
 ## Download
 
