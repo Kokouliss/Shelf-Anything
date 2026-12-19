@@ -6,25 +6,72 @@ import java.net.URLDecoder
 
 /**
  * Movies, from Wikidata: CC0 data, no key and no commercial condition, so it never has to be
- * swapped (Panos, 2026-12-19). Two calls: the search API finds the films whose name has the
- * words, then one SPARQL query brings their facts with readable labels, the film with the most
- * Wikipedia articles first, since the search itself knows nothing about fame. Posters exist on
- * Wikimedia Commons for about one film in a hundred; the rest show a title card.
+ * swapped (Panos, 2026-12-19). The search API finds the films whose name or description has the
+ * words, a SPARQL query finds the films of the people and companies named like them, and one
+ * more SPARQL query brings the facts with readable labels, the film with the most Wikipedia
+ * articles first, since the search itself knows nothing about fame. Posters exist on Wikimedia
+ * Commons for about one film in a hundred; the rest show a title card.
  */
 internal object Wikidata {
     const val SOURCE = "wikidata"
 
     /** Items that are a film, feature film, animated film, television film, documentary film or anime film. */
-    private const val FILM_CLASSES = "haswbstatement:P31=Q11424|P31=Q24869|P31=Q202866|P31=Q506240|P31=Q93204|P31=Q20650540"
+    private val FILM_CLASSES = listOf("Q11424", "Q24869", "Q202866", "Q506240", "Q93204", "Q20650540")
+    private val FILM_FILTER = FILM_CLASSES.joinToString("|", prefix = "haswbstatement:") { "P31=$it" }
 
     private val ID = Regex("Q\\d+")
 
     fun searchUrl(query: String): String =
-        "https://www.wikidata.org/w/api.php?action=query&list=search&srlimit=30&format=json&srsearch=${"$query $FILM_CLASSES".encode()}"
+        "https://www.wikidata.org/w/api.php?action=query&list=search&srlimit=30&format=json&srsearch=${"$query $FILM_FILTER".encode()}"
 
     /** The ids of the matching films, as Q-numbers, in the search's order. */
     fun parseSearch(body: String): List<String> =
         body.toJson()["query"]["search"].objects().mapNotNull { it["title"].string() }.filter { it.matches(ID) }
+
+    /** How a person or company can be behind a film, the role to name first, then its property. */
+    private val ROLES = listOf("Actor" to "P161", "Director" to "P57", "Writer" to "P58", "Producer" to "P162", "Composer" to "P86", "Studio" to "P272", "Based on" to "P1877")
+
+    /**
+     * The films of the people and companies named like the words, with the role: actor, director,
+     * writer, producer, composer, studio, or the author whose work the film is after. The name
+     * lookup is Wikidata's own entity search, run inside the query; best known film first, and
+     * a film with two roles lists the first of [ROLES] first. The query runs in the order written
+     * (the optimizer hint), one UNION branch per role: the optimizer's own order takes five
+     * seconds, a subquery thirty, and joined with the title ids it times out, so this is its own call.
+     */
+    fun creatorsUrl(query: String): String {
+        val classes = FILM_CLASSES.joinToString(" ") { "wd:$it" }
+        val roles = ROLES.withIndex().joinToString(" UNION ") { (rank, role) ->
+            """{ ?film wdt:${role.second} ?who . BIND($rank AS ?rank) BIND("${role.first}" AS ?role) }"""
+        }
+        val sparql = """
+            SELECT ?film ?sitelinks ?role ?whoLabel WHERE {
+              hint:Query hint:optimizer "None".
+              SERVICE wikibase:mwapi {
+                bd:serviceParam wikibase:api "EntitySearch"; wikibase:endpoint "www.wikidata.org";
+                                mwapi:search ${query.sparqlString()}; mwapi:language "en"; mwapi:limit "10".
+                ?who wikibase:apiOutputItem mwapi:item. ?whoLabel wikibase:apiOutput mwapi:label.
+              }
+              $roles
+              ?film wdt:P31 ?class . VALUES ?class { $classes }
+              ?film wikibase:sitelinks ?sitelinks .
+            }
+            ORDER BY DESC(?sitelinks) ?rank LIMIT 40
+        """.trimIndent()
+        return "https://query.wikidata.org/sparql?format=json&query=${sparql.encode()}"
+    }
+
+    /** From [creatorsUrl]'s answer: film id to why it is there ("Actor: Al Pacino"), best known film first, one reason each. */
+    fun parseCreators(body: String): Map<String, String> = buildMap {
+        body.toJson()["results"]["bindings"].objects().forEach { row ->
+            val id = row["film"]["value"].string()?.substringAfterLast('/')?.takeIf { it.matches(ID) } ?: return@forEach
+            if (id !in this) put(id, listOfNotNull(row["role"]["value"].string(), row["whoLabel"]["value"].string()).joinToString(": "))
+        }
+    }
+
+    /** A SPARQL string literal: quotes and backslashes escaped and line breaks out, so the words can never end it. */
+    private fun String.sparqlString(): String =
+        "\"" + replace("\\", "\\\\").replace("\"", "\\\"").replace(Regex("[\\r\\n]+"), " ") + "\""
 
     fun detailsUrl(ids: List<String>): String {
         val values = ids.filter { it.matches(ID) }.joinToString(" ") { "wd:$it" }

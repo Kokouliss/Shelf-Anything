@@ -22,9 +22,15 @@
     <string name="feature_shelves_no_match_body">Δοκίμασε άλλη λέξη ή φίλτρο.</string>
 
     <string name="feature_shelves_add_to">Προσθήκη: %1$s</string>
-    <string name="feature_shelves_search_hint">Αναζήτηση με τίτλο</string>
+    <string name="feature_shelves_search_hint_read">Τίτλος, συγγραφέας, ISBN ή θέμα</string>
+    <string name="feature_shelves_search_hint_movies">Τίτλος, σκηνοθέτης, ηθοποιός ή στούντιο</string>
+    <string name="feature_shelves_search_hint_series">Τίτλος, ηθοποιός ή δημιουργός</string>
+    <string name="feature_shelves_search_hint_anime">Τίτλος, στούντιο, σκηνοθέτης ή χαρακτήρας</string>
+    <string name="feature_shelves_search_hint_music">Άλμπουμ, καλλιτέχνης, δισκογραφική ή barcode</string>
+    <string name="feature_shelves_search_hint_video_games">Τίτλος, στούντιο ή εκδότης</string>
+    <string name="feature_shelves_search_hint_board_games">Όνομα παιχνιδιού</string>
     <string name="feature_shelves_scan">Σάρωση barcode</string>
-    <string name="feature_shelves_search_intro">Ψάξε με τον τίτλο, ή σάρωσε το barcode στο πίσω μέρος.</string>
+    <string name="feature_shelves_search_intro">Ψάξε με τίτλο ή όνομα, ή σάρωσε το barcode στο πίσω μέρος.</string>
     <string name="feature_shelves_add_by_hand">Προσθήκη με το χέρι</string>
     <string name="feature_shelves_needs_key">Η αναζήτηση για %1$s χρειάζεται κλειδί API που αυτή η έκδοση δεν έχει. Δες «Metadata sites» στο README. Μπορείς να προσθέσεις με το χέρι.</string>
     <string name="feature_shelves_search_failed">Η αναζήτηση δεν δούλεψε. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.</string>

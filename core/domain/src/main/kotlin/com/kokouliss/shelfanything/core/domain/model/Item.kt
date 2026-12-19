@@ -52,6 +52,8 @@ data class ItemDraft(
     val barcode: String = "",
     val details: Map<String, String> = emptyMap(),
     val description: String = "",
+    /** Why the search gave this item when its title was not the words: "Actor: Al Pacino". Shown under the title, not stored. */
+    val foundBy: String = "",
 )
 
 /** The longest a title, a creator, a note or a comment may be. The security rules say the same. */
